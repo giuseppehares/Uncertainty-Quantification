@@ -83,7 +83,7 @@ distr(Distr &d, Eng &e, const std::string &name, bool file = false,
   auto minValue = *std::min_element(values.begin(), values.end());
   auto maxValue = *std::max_element(values.begin(), values.end());
   auto deltaValues = maxValue - minValue;
-  apsc::Statitics::WelfordAlgorithm stat;
+  apsc::Statistics::WelfordAlgorithm stat;
   for(auto x : values)
     stat.update(x);
   std::cout << "Sample statistics:\n";
