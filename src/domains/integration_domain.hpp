@@ -1,7 +1,7 @@
 #ifndef MONTECARLO_1_INTEGRATION_DOMAIN_H
 #define MONTECARLO_1_INTEGRATION_DOMAIN_H
 
-#include <vector>
+#include <array>
 
 using namespace std;
 

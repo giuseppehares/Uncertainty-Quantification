@@ -7,7 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(../common/cmake-common.cmake)
 
 file(GLOB SOURCES src/*.cpp)
-add_executable(montecarlo_1 ${SOURCES})
+add_executable(montecarlo_1
+main.cpp
+${SOURCES})
 
 #Boost
 find_package(Boost REQUIRED COMPONENTS iostreams filesystem system)
