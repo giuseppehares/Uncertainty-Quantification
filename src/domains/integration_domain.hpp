@@ -9,8 +9,8 @@ template <size_t dim>
 class IntegrationDomain {
 public:
 
-    using Point = vector<double, dim>;
-    using Bounds = vector<pair<double, double>, dim>;
+    using Point = array<double, dim>;
+    using Bounds = array<pair<double, double>, dim>;
 
     // returns the boundaries of each dimension of the integration domain
     virtual Bounds getBounds() = 0;

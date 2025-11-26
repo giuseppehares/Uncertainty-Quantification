@@ -9,10 +9,10 @@ using namespace std;
 template <size_t dim>
 
 class Hypersphere : public IntegrationDomain<dim>{
-    using Point = vector<double, dim>;
-    using Bounds = vector<pair<double, double>, dim>;
+    using Point = array<double, dim>;
+    using Bounds = array<pair<double, double>, dim>;
 public:
-    HyperSphere(double rad);
+    Hypersphere(double rad);
     Bounds getBounds() const override;
 
     double getVolume() const override;
