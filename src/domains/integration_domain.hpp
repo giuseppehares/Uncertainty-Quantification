@@ -13,7 +13,7 @@ public:
     using Bounds = array<pair<double, double>, dim>;
 
     // returns the boundaries o f each dimension of the integration domain
-    virtual Bounds getBounds() = 0;
+    virtual Bounds getBounds() const = 0;
 
     // returns the volume of the integration domain
     virtual double getVolume() const = 0;
