@@ -83,7 +83,7 @@ distr(Distr &d, Eng &e, const std::string &name, bool file = false,
   auto minValue = *std::min_element(values.begin(), values.end());
   auto maxValue = *std::max_element(values.begin(), values.end());
   auto deltaValues = maxValue - minValue;
-  apsc::Statitics::WelfordAlgorithm stat;
+  apsc::Statistics::WelfordAlgorithm stat;
   for(auto x : values)
     stat.update(x);
   std::cout << "Sample statistics:\n";
@@ -132,30 +132,30 @@ distr(Distr &d, Eng &e, const std::string &name, bool file = false,
           valuecounter[pos]++; // this works!
         }
         // print the resulting distribution on the screen
-#ifdef NO_GNUPLOT
-      std::cout << "====" << std::endl;
-      for(int i = 0; i < nBars; ++i)
-        {
-          std::cout << std::setw(3) << barLegend[i] << ": " << valuecounter[i]
-                    << std::endl;
-        }
-#else
-      Gnuplot                                      gp;
-      std::vector<std::tuple<std::string, double>> gdata;
-      for(int i = 0; i < nBars; ++i)
-        gdata.emplace_back(std::make_tuple(barLegend[i], valuecounter[i]));
+  #ifdef NO_GNUPLOT
+        std::cout << "====" << std::endl;
+        for(int i = 0; i < nBars; ++i)
+          {
+            std::cout << std::setw(3) << barLegend[i] << ": " << valuecounter[i]
+                      << std::endl;
+          }
+  #else
+        Gnuplot                                      gp;
+        std::vector<std::tuple<std::string, double>> gdata;
+        for(int i = 0; i < nBars; ++i)
+          gdata.emplace_back(std::make_tuple(barLegend[i], valuecounter[i]));
 
-      gp
-        << "set style data histograms\n set style fill solid\n set xtics rotate"
-        << std::endl;
-      gp << "plot '-' using 2:xtic(1) title '" << name.c_str() << "'"
-         << std::endl;
-      // gp.send1d(std::make_tuple(barLegend,valuecounter));
-      gp.send1d(gdata);
-      std::cout << "Type anything to continue" << std::endl;
-      std::string nothing;
-      std::cin >> nothing;
-#endif
+        gp << "set terminal pngcairo size 900,600 enhanced font 'Verdana,12'\n";
+        gp << "set output '" << name << ".png'\n";
+
+        gp << "set style data histograms\n";
+        gp << "set style fill solid\n";
+        gp << "set xtics rotate\n";
+
+        gp << "plot '-' using 2:xtic(1) title '" << name.c_str() << "'\n";
+
+        gp.send1d(gdata);
+  #endif
     }
   std::cout << "====" << std::endl;
   std::cout << std::endl;

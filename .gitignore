@@ -30,3 +30,7 @@
 *.exe
 *.out
 *.app
+
+
+/RandomNumbersAndDistributions/build/*
+/RandomNumbersAndDistributions/src/Utilities/*
