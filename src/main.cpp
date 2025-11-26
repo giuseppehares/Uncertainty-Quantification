@@ -14,6 +14,7 @@ void print_usage(const std::string& program_name) {
     std::cout << "Usage: " << program_name << " <dimensions> <shape_code> [additional_options]\n\n"
               << "Arguments:\n"
               << "  <dimensions>   Positive integer representing the space dimensionality (e.g., 2, 3, 10).\n"
+              << "  <n_samples>    Positive integer representing the number of points to approximate the integral (default 10000)\n"
               << "  <shape_code>   Character representing the integration domain shape:\n"
               << "                 's' -> Hypersphere\n"
               << "                 'r' -> Hyperrectangle\n"
@@ -48,8 +49,11 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        // 4. Parse and validate domain shape
-        std::string shape_code = argv[2];
+        // 4. Number of points to use for montecarlo integration
+        int n_samples = std::atoi(argv[2]);
+
+        // 5. Parse and validate domain shape
+        std::string shape_code = argv[3];
 
         // Pointer to the abstract base class (polymorphism)
         // IntegrationDomain* domain = nullptr;
@@ -77,7 +81,7 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        // 5. Proceed with Monte Carlo Integration
+        // 6. Proceed with Monte Carlo Integration
         // if (domain != nullptr) {
         //     Integrator integrator(domain);
         //     double result = integrator.integrate(...);
