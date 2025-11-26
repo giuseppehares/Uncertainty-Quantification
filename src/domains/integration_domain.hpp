@@ -1,5 +1,5 @@
-#ifndef MONTECARLO_1_INTEGRATION_DOMAIN_H
-#define MONTECARLO_1_INTEGRATION_DOMAIN_H
+#ifndef MONTECARLO_1_INTEGRATION_DOMAIN_HPP
+#define MONTECARLO_1_INTEGRATION_DOMAIN_HPP
 
 #include <array>
 
@@ -12,7 +12,7 @@ public:
     using Point = array<double, dim>;
     using Bounds = array<pair<double, double>, dim>;
 
-    // returns the boundaries of each dimension of the integration domain
+    // returns the boundaries o f each dimension of the integration domain
     virtual Bounds getBounds() = 0;
 
     // returns the volume of the integration domain
@@ -25,4 +25,4 @@ public:
 
 };
 
-#endif //MONTECARLO_1_INTEGRATION_DOMAIN_H
+#endif //MONTECARLO_1_INTEGRATION_DOMAIN_HPP

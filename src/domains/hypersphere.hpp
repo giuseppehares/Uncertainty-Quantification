@@ -1,9 +1,8 @@
-#ifndef HYPERSPHERE_H
-#define HYPERSPHERE_H
+#ifndef HYPERSPHERE_HPP
+#define HYPERSPHERE_HPP
 
 #include "integration_domain.hpp"
 #include <utility>
-#include <vector>
 
 using namespace std;
 template <size_t dim>
@@ -23,4 +22,4 @@ private:
     double radius;
 };
 
-#endif //HYPERSPHERE_H
+#endif //HYPERSPHERE_HPP
