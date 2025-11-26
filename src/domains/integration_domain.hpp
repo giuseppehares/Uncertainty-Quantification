@@ -3,16 +3,23 @@
 
 #include <vector>
 
+using namespace std;
+
+template <int dim>
 class IntegrationDomain {
 public:
+
+    using Point = vector<double, dim>;
+    using Bounds = vector<pair<double, double>, dim>;
+
     // returns the boundaries of each dimension of the integration domain
-    virtual std::vector<std::pair<double, double>> getBounds() = 0;
+    virtual Bounds getBounds() = 0;
 
     // returns the volume of the integration domain
     virtual double getVolume() const = 0;
 
     // returns true if the given point is inside the integration domain
-    virtual bool isInside(const std::vector<double>& point) const = 0;
+    virtual bool isInside(const Point &point) const = 0;
 
     virtual ~IntegrationDomain() = default;
 
