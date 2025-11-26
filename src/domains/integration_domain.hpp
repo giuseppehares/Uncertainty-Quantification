@@ -5,7 +5,7 @@
 
 using namespace std;
 
-template <int dim>
+template <size_t dim>
 class IntegrationDomain {
 public:
 
