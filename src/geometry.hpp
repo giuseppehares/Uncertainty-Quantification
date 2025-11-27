@@ -1,3 +1,7 @@
+#ifndef MONTECARLO_1_GEOMETRY_HPP
+#define MONTECARLO_1_GEOMETRY_HPP
+
+
 #include <array>
 #include <cstddef>
 
@@ -47,3 +51,5 @@ private:
                                                                                         
 
 } // namespace geom
+
+#endif // MONTECARLO_1_GEOMETRY_HPP

@@ -13,6 +13,7 @@ template <size_t dim>
 class Hypersphere : public IntegrationDomain<dim>{
 public:
     Hypersphere(double rad);
+
     Bounds<dim> getBounds() const override;
 
     double getVolume() const override;
@@ -21,5 +22,7 @@ public:
 private:
     double radius;
 };
+
+#include "hypersphere.tpp"
 
 #endif //HYPERSPHERE_HPP

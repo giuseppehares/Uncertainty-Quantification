@@ -1,7 +1,10 @@
-#include "montecarlo_integrator.hpp"
+#include "integrator.hpp"
+#include "../geometry.hpp"
 #include <vector>
 #include <fstream>
 
+using namespace geom;
+using namespace std;
 // Costruttore
 template <size_t dim>
 MontecarloIntegrator<dim>::MontecarloIntegrator(const IntegrationDomain<dim> &d)
@@ -14,7 +17,7 @@ double MontecarloIntegrator<dim>::integrate(
     int n_samples)
 {
     // Genero n_samples punti casuali nel dominio
-    std::vector<Point<dim>> points = this->initializeRandomizer(n_samples, this->domain);
+    vector<Point<dim>> points = this->initializeRandomizer(n_samples);
 
     // Somma dei valori della funzione nei punti generati
     double sum = 0.0;
@@ -23,14 +26,9 @@ double MontecarloIntegrator<dim>::integrate(
     }
 
     // Calcolo volume del dominio
-    double volume = this->domain.volume();
+    double volume = this->domain.getVolume();
 
     // Restituisco l’integrale stimato
     return (sum / n_samples) * volume;
 }
 
-// Esplicita istanziazione per evitare problemi di linking con template
-template class MontecarloIntegrator<1>;
-template class MontecarloIntegrator<2>;
-template class MontecarloIntegrator<3>;
-// Aggiungere altre dimensioni se necessario

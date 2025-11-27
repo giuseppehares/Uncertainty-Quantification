@@ -5,7 +5,7 @@
 
 #include "domains/hypersphere.hpp"
 #include "domains/integration_domain.hpp"
-#include "integrators/integrator.hpp"
+#include "integrators/montecarlo_integrator.hpp"
 
 // Number of points to randomly generate
 #define N 10000
@@ -15,5 +15,5 @@
 
 int main() {
     unique_ptr<IntegrationDomain<dim>> domain = std::make_unique<Hypersphere<dim>>(radius);
-    Integrator<>
+    MontecarloIntegrator<dim> integrator();
 }

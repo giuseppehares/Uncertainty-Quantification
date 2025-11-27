@@ -5,11 +5,12 @@
 #include <functional>
 #include <array>
 #include <fstream>
+#include <vector>
 
 #include "../domains/integration_domain.hpp"
 
 using namespace std;
-using namespace geom;   
+using namespace geom;
 
 template <size_t dim>
 class Integrator {
@@ -18,13 +19,13 @@ protected:
 
     vector<mt19937> randomizer;
 
-    vector<Point<dim>> initializeRandomizer(int numbers, const IntegrationDomain<dim> &domain)
+    vector<Point<dim>> initializeRandomizer(int numbers)
     {
         //Inizializzo i seed per i generatori di numeri casuali
         seed_seq seq{1, 2, 3, 4, 5};
         vector<uint32_t> seeds(dim);
         seq.generate(seeds.begin(), seeds.end());
-        
+
         //Creo 'dim' generatori indipendenti (uno per ogni dimensione)
         array<mt19937, dim> engines;
         for (size_t i = 0; i < dim; ++i)
@@ -34,14 +35,14 @@ protected:
         array<uniform_real_distribution<double>, dim> distributions;
         for (size_t i = 0; i < dim; ++i)
         {
-            auto bounds = domain.getBounds(i); 
+            auto bounds = this->domain.getBounds();
             distributions[i] = uniform_real_distribution<double>(bounds[i].first,
                                                                     bounds[i].second);
         }
-    
+
         //Array di vettori: per ogni dimensione, un vettore di 'numbers' valori
         vector<Point<dim>> random_numbers;
-        random_numbers.resize(numbers);
+        random_numbers.reserve(numbers);
 
         //Apro file di output
         std::ofstream outfile;
@@ -50,10 +51,10 @@ protected:
         //Genero 'numbers' punti nel dominio, uno per riga
         for (int j = 0; j < numbers; ++j)
         {
-            Point<dim> x;  
+            Point<dim> x;
             for (size_t i = 0; i < dim; ++i)
             {
-                x[i] = distributions[i](engines[i]); 
+                x[i] = distributions[i](engines[i]);
                 outfile << x[i];
                 if (i + 1 < dim)
                     outfile << ' ';
@@ -71,4 +72,4 @@ public:
     virtual ~Integrator() = default;
 };
 
-#endif // MONTECARLO_1_INTEGRATOR_HPP                    
+#endif // MONTECARLO_1_INTEGRATOR_HPP
