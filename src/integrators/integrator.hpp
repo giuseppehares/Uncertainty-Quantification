@@ -4,9 +4,7 @@
 #include <random>
 #include <functional>
 #include <array>
-#include <iostream>
 #include <fstream>
-#include "../geometry.hpp"
 
 #include "../domains/integration_domain.hpp"
 
