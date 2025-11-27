@@ -7,6 +7,7 @@ CMakeFiles/montecarlo_1.dir/main.cpp.o: /shared-folder/AMSC/montecarlo-01/src/ma
   /shared-folder/AMSC/montecarlo-01/src/domains/hypersphere.tpp \
   /shared-folder/AMSC/montecarlo-01/src/domains/integration_domain.hpp \
   /shared-folder/AMSC/montecarlo-01/src/domains/integration_domain.hpp \
+  /shared-folder/AMSC/montecarlo-01/src/geometry.hpp \
   /shared-folder/AMSC/montecarlo-01/src/integrators/integrator.hpp \
   /shared-folder/AMSC/montecarlo-01/src/integrators/montecarlo_integrator.hpp \
   /shared-folder/AMSC/montecarlo-01/src/integrators/montecarlo_integrator.tpp \
