@@ -3,21 +3,21 @@
 
 #include "integration_domain.hpp"
 #include <utility>
+#include "../geometry.hpp"
 
 using namespace std;
+using namespace geom;
+
 template <size_t dim>
 
 class Hypersphere : public IntegrationDomain<dim>{
-    using Point = array<double, dim>;
-    using Bounds = array<pair<double, double>, dim>;
 public:
     Hypersphere(double rad);
-    Bounds getBounds() const override;
+    Bounds<dim> getBounds() const override;
 
     double getVolume() const override;
 
-    bool isInside(const Point &point) const override;
-
+    bool isInside(const Point<dim> &point) const override;
 private:
     double radius;
 };
