@@ -37,4 +37,5 @@
 
 /RandomNumbersAndDistributions/build/*
 /RandomNumbersAndDistributions/src/Utilities/*
+/build/*
 /src/build/*
