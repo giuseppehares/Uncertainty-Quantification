@@ -46,7 +46,15 @@ protected:
 
         //Apro file di output
         std::ofstream outfile;
-        outfile.open("numbers.dat");
+        if (typeid(domain) == typeid(Hypersphere<dim>)) {
+            outfile.open("hsphere_samples.dat");
+        }
+        else if (typeid(domain) == typeid(HyperRectangle<dim>)) {
+            outfile.open("hrectangle_samples.dat");
+        }
+        else {
+            outfile.open("generic_samples.dat");
+        }
 
         //Genero 'numbers' punti nel dominio, uno per riga
         for (int j = 0; j < numbers; ++j)

@@ -13,12 +13,16 @@
 #include "domains/hyperRectangle.hpp"
 #include "domains/integration_domain.hpp"
 #include "integrators/montecarlo_integrator.hpp"
+#include "utils/plotter.hpp"
 
 // --- CONFIGURATION ---
 
+// If true generates PLOT (checks in the specific class if the chosen dimension allows it
+#define PLOT true
+
 // Simulation parameters
-#define NUM_POINTS 1000000
-#define DIM        1
+#define NUM_POINTS 10000
+#define DIM        3
 #define RADIUS     10.0
 
 // Path to the file containing the function.
@@ -50,7 +54,7 @@ int main() {
 
         // 2. Instantiate the Integration Domain
         Hypersphere<DIM> hsphere(RADIUS);
-        std::array<double, DIM> sides = {10.0};
+        std::array<double, DIM> sides = {10.0,5.0,7.0};
         HyperRectangle<DIM> hrectangle(sides);
 
         // 3. Instantiate the Parser
@@ -72,6 +76,8 @@ int main() {
         std::cout << "------------------------------------------------" << std::endl;
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
+        // Generate plot if flagged
+        if (PLOT) createGnuplotScript("hsphere_samples.dat", DIM);
 
 
         // ---  HYPERRECTANGLE ---
@@ -83,11 +89,13 @@ int main() {
         std::cout << " ], Dim: " << DIM << ")" << std::endl;
 
         result = rectangleIntegrator.integrate(parser, NUM_POINTS);
-
         // 6. Output Result
         std::cout << "------------------------------------------------" << std::endl;
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
+        // Generate plot if flagged
+        if (PLOT) createGnuplotScript("hrectangle_samples.dat", DIM);
+
 
 
     } catch (const exception& e) {
