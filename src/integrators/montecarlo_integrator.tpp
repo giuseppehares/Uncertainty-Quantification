@@ -13,7 +13,7 @@ MontecarloIntegrator<dim>::MontecarloIntegrator(const IntegrationDomain<dim> &d)
 // Funzione di integrazione Monte Carlo
 template <size_t dim>
 double MontecarloIntegrator<dim>::integrate(
-    const std::function<double(const Point<dim>&)>& f,
+    const function<double(const Point<dim>&)> &f,
     int n_samples)
 {
     // Genero n_samples punti casuali nel dominio
@@ -22,7 +22,9 @@ double MontecarloIntegrator<dim>::integrate(
     // Somma dei valori della funzione nei punti generati
     double sum = 0.0;
     for (const auto& p : points) {
-        sum += f(p);
+        if (this->domain.isInside(p)) {
+                    sum += f(p);
+        }
     }
 
     // Calcolo volume del dominio

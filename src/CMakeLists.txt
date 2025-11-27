@@ -10,7 +10,9 @@ file(GLOB SOURCES src/*.cpp)
 add_executable(montecarlo_1
 main.cpp
 ${SOURCES}
-        integrators/integrator.hpp)
+        integrators/integrator.hpp
+        domains/hyperRectangle.hpp
+        domains/hyperRectangle.tpp)
 
 #Boost
 find_package(Boost REQUIRED COMPONENTS iostreams filesystem system)
