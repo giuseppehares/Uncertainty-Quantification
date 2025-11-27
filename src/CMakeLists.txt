@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(../common/cmake-common.cmake)
 
+set(MUPARSERX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(MUPARSERX_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
+
+add_subdirectory(external/muparserx)
+
+include_directories(external/muparserx/parser)
+
 file(GLOB SOURCES src/*.cpp)
 add_executable(montecarlo_1
 main.cpp
@@ -22,6 +29,7 @@ target_link_libraries(montecarlo_1
         Boost::iostreams
         Boost::filesystem
         Boost::system
+        muparserx
 )
 
 

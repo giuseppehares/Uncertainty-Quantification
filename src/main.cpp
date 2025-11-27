@@ -1,28 +1,111 @@
 #include <iostream>
 #include <string>
-#include <stdexcept> // For std::invalid_argument
+#include <fstream>
+#include <stdexcept>
 #include <memory>
 
+// Include custom interface for muParserX library
+#include "utils/muParserXInterface.hpp"
+
+// Include domain and integrator headers
 #include "domains/hypersphere.hpp"
 #include "domains/integration_domain.hpp"
 #include "integrators/montecarlo_integrator.hpp"
 
-// Number of points to randomly generate
-#define N 1000000
+// --- CONFIGURATION ---
 
-#define dim 1 // dimensions of the hypersphere
-#define radius 10 // Radius of the hypersphere
+// Simulation parameters
+#define NUM_POINTS 1000000
+#define DIM        1
+#define RADIUS     10.0
+
+// Path to the file containing the function.
+// "../" assumes you run the executable from a subdirectory (like 'build/' or 'src/')
+// and the file is located in the repository root (the parent folder).
+#define FUNCTION_FILE "../../function.txt"
+
+// --- FUNCTION PROTOTYPES ---
+
+/**
+ * Reads the first line of a text file to extract the mathematical expression.
+ * @param filename The path to the file.
+ * @return The expression as a string.
+ */
+std::string readFunctionFromFile(const std::string& filename);
+
+
+// --- MAIN ---
 
 int main() {
-    unique_ptr<IntegrationDomain<dim>> domain = std::make_unique<Hypersphere<dim>>(radius);
+    // Namespace aliases for cleaner code
+    using namespace MuParserInterface;
+    using namespace std;
 
-    auto f = [](const Point<1> &p) {
-        return p[0]*p[0];
-    };
+    try {
+        // 1. Read the mathematical expression from the file
+        //    (e.g., "x[0]*x[0]" for x^2)
+        string expression = readFunctionFromFile(FUNCTION_FILE);
 
-    Hypersphere<1> myDom(radius);
+        // 2. Instantiate the Integration Domain
+        Hypersphere<DIM> myDomain(RADIUS);
 
-    MontecarloIntegrator<dim> integrator(myDom);
-    double result = integrator.integrate(f, N);
-    std::cout << result << std::endl;
+        // 3. Instantiate the Parser
+        //    We specify <DIM, Point<DIM>> to ensure the parser accepts
+        //    the specific Point type used by your integrator.
+        muParserXInterface<DIM, Point<DIM>> parser(expression);
+
+        // 4. Instantiate the Integrator
+        MontecarloIntegrator<DIM> integrator(myDomain);
+
+        // 5. Perform Integration
+        //    The integrator calls parser(p) for every random point p.
+        std::cout << "Starting integration of function: " << expression << std::endl;
+        std::cout << "Domain: Hypersphere (Radius: " << RADIUS << ", Dim: " << DIM << ")" << std::endl;
+        std::cout << "Samples: " << NUM_POINTS << std::endl;
+
+        double result = integrator.integrate(parser, NUM_POINTS);
+
+        // 6. Output Result
+        std::cout << "------------------------------------------------" << std::endl;
+        std::cout << "Result: " << result << std::endl;
+        std::cout << "------------------------------------------------" << std::endl;
+
+    } catch (const exception& e) {
+        cerr << "CRITICAL ERROR: " << e.what() << endl;
+        return 1;
+    }
+
+    return 0;
+}
+
+
+// --- FUNCTION IMPLEMENTATIONS ---
+
+std::string readFunctionFromFile(const std::string& filename) {
+    std::ifstream file(filename);
+
+    // Check if file exists and can be opened
+    if (!file.is_open()) {
+        throw std::runtime_error("Could not open function file at: " + filename +
+                                 "\nMake sure the file exists in the repository root.");
+    }
+
+    std::string expression;
+    // Read the first line only
+    if (!std::getline(file, expression)) {
+        throw std::runtime_error("File is empty: " + filename);
+    }
+
+    // Trim potential carriage returns (useful if file was made on Windows but read on Linux)
+    if (!expression.empty() && expression.back() == '\r') {
+        expression.pop_back();
+    }
+
+    file.close();
+
+    if (expression.empty()) {
+        throw std::runtime_error("Expression in file is empty: " + filename);
+    }
+
+    return expression;
 }
