@@ -10,7 +10,7 @@ using namespace geom;
 template <size_t dim>
 class HyperRectangle : public IntegrationDomain<dim>{
 public:
-    HyperRectangle(double a, double b);
+    HyperRectangle(array<double, dim> &dims);
 
     Bounds<dim> getBounds() const override;
 
@@ -18,8 +18,7 @@ public:
 
     bool isInside(const Point<dim> &point) const override;
 private:
-    double a;
-    double b;
+    array<double, dim> dimensions;
 };
 
 #include "hyperRectangle.tpp"
