@@ -9,7 +9,8 @@ include(../common/cmake-common.cmake)
 file(GLOB SOURCES src/*.cpp)
 add_executable(montecarlo_1
 main.cpp
-${SOURCES})
+${SOURCES}
+        integrators/integrator.hpp)
 
 #Boost
 find_package(Boost REQUIRED COMPONENTS iostreams filesystem system)
@@ -21,11 +22,6 @@ target_link_libraries(montecarlo_1
         Boost::system
 )
 
-find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 
-target_link_libraries(montecarlo_1
-    PRIVATE
-        Eigen3::Eigen
-)
 
 

@@ -5,6 +5,7 @@
 #include <functional>
 #include <array>
 #include <iostream>
+#include <fstream>
 #include "../geometry.hpp"
 
 #include "../domains/integration_domain.hpp"
@@ -19,13 +20,13 @@ protected:
 
     vector<mt19937> randomizer;
 
-    vector<Point<dim>> initializeRandomizer(int numbers, const Domain &domain)
+    vector<Point<dim>> initializeRandomizer(int numbers, const IntegrationDomain<dim> &domain)
     {
         //Inizializzo i seed per i generatori di numeri casuali
         seed_seq seq{1, 2, 3, 4, 5};
         vector<uint32_t> seeds(dim);
         seq.generate(seeds.begin(), seeds.end());
-
+        
         //Creo 'dim' generatori indipendenti (uno per ogni dimensione)
         array<mt19937, dim> engines;
         for (size_t i = 0; i < dim; ++i)
@@ -42,10 +43,11 @@ protected:
     
         //Array di vettori: per ogni dimensione, un vettore di 'numbers' valori
         vector<Point<dim>> random_numbers;
-        random_numbers[i].resize(numbers);
+        random_numbers.resize(numbers);
 
         //Apro file di output
-        ofstream outfile("numbers.dat");
+        std::ofstream outfile;
+        outfile.open("numbers.dat");
 
         //Genero 'numbers' punti nel dominio, uno per riga
         for (int j = 0; j < numbers; ++j)
@@ -59,7 +61,7 @@ protected:
                     outfile << ' ';
             }
             random_numbers.push_back(x);
-            outfile << '\n';
+            outfile << "\n";
         }
 
         return random_numbers;
