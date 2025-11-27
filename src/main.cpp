@@ -77,7 +77,7 @@ int main() {
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
         // Generate plot if flagged
-        if (PLOT) createGnuplotScript("hsphere_samples.dat", DIM);
+        if (PLOT) createGnuplotScript("hsphere_samples.dat", hsphere);
 
 
         // ---  HYPERRECTANGLE ---
@@ -94,7 +94,7 @@ int main() {
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
         // Generate plot if flagged
-        if (PLOT) createGnuplotScript("hrectangle_samples.dat", DIM);
+        if (PLOT) createGnuplotScript("hrectangle_samples.dat", hrectangle);
 
 
 
