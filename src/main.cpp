@@ -3,12 +3,14 @@
 #include <fstream>
 #include <stdexcept>
 #include <memory>
+#include <array>
 
 // Include custom interface for muParserX library
 #include "utils/muParserXInterface.hpp"
 
 // Include domain and integrator headers
 #include "domains/hypersphere.hpp"
+#include "domains/hyperRectangle.hpp"
 #include "domains/integration_domain.hpp"
 #include "integrators/montecarlo_integrator.hpp"
 
@@ -47,7 +49,9 @@ int main() {
         string expression = readFunctionFromFile(FUNCTION_FILE);
 
         // 2. Instantiate the Integration Domain
-        Hypersphere<DIM> myDomain(RADIUS);
+        Hypersphere<DIM> hsphere(RADIUS);
+        std::array<double, DIM> sides = {10.0};
+        HyperRectangle<DIM> hrectangle(sides);
 
         // 3. Instantiate the Parser
         //    We specify <DIM, Point<DIM>> to ensure the parser accepts
@@ -55,20 +59,36 @@ int main() {
         muParserXInterface<DIM, Point<DIM>> parser(expression);
 
         // 4. Instantiate the Integrator
-        MontecarloIntegrator<DIM> integrator(myDomain);
+        MontecarloIntegrator<DIM> integrator(hsphere);
+        MontecarloIntegrator<DIM> rectangleIntegrator(hrectangle);
 
-        // 5. Perform Integration
-        //    The integrator calls parser(p) for every random point p.
+        // --- HYPERSPHERE ---
         std::cout << "Starting integration of function: " << expression << std::endl;
-        std::cout << "Domain: Hypersphere (Radius: " << RADIUS << ", Dim: " << DIM << ")" << std::endl;
         std::cout << "Samples: " << NUM_POINTS << std::endl;
+        std::cout << "Domain: Hypersphere (Radius: " << RADIUS << ", Dim: " << DIM << ")" << std::endl;
 
         double result = integrator.integrate(parser, NUM_POINTS);
+
+        std::cout << "------------------------------------------------" << std::endl;
+        std::cout << "Result: " << result << std::endl;
+        std::cout << "------------------------------------------------" << std::endl;
+
+
+        // ---  HYPERRECTANGLE ---
+        std::cout << "Domain: Hyperrectangle (Sides: [ ";
+        for (size_t i = 0; i < DIM; ++i) {
+            std::cout << sides[i];
+            if (i < DIM - 1) std::cout << ", ";
+        }
+        std::cout << " ], Dim: " << DIM << ")" << std::endl;
+
+        result = rectangleIntegrator.integrate(parser, NUM_POINTS);
 
         // 6. Output Result
         std::cout << "------------------------------------------------" << std::endl;
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
+
 
     } catch (const exception& e) {
         cerr << "CRITICAL ERROR: " << e.what() << endl;

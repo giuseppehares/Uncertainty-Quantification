@@ -24,7 +24,7 @@ auto Hypersphere<dim>::getBounds() const -> Bounds<dim> {
 
 template <size_t dim>
 double Hypersphere<dim>::getVolume() const{
-    return (std::pow(M_PI, dim / 2.0) / std::tgamma(dim / 2.0 + 1.0)) * std::pow(radius, static_cast<double>(dim));
+    return std::pow(2 * radius, dim);
 }
 template <size_t dim>
 bool Hypersphere<dim>::isInside(const Point<dim> &point) const{
