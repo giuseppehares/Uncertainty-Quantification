@@ -79,8 +79,8 @@ void verifyPointsInDomain(const std::string& filename, const IntegrationDomain<d
 }
 
 /**
- * Generates a Gnuplot script adapted to the current dimension and executes it.
- * This function first processes the data file to ensure the 'status' column exists.
+ * Generates a Gnuplot script that opens an INTERACTIVE window.
+ * Requires a working Gnuplot installation with X11, Qt, or Wxt support.
  *
  * @tparam dim The dimension of the domain.
  * @param rawDataFilename The name of the file containing raw points (e.g., "points.dat").
@@ -89,7 +89,6 @@ void verifyPointsInDomain(const std::string& filename, const IntegrationDomain<d
 template <size_t dim>
 inline void createGnuplotScript(const std::string& rawDataFilename, const IntegrationDomain<dim>& domain) {
     // 1. PROCESS DATA
-    // Update the data file with the Inside/Outside status
     verifyPointsInDomain(rawDataFilename, domain);
 
     // 2. PREPARE FILENAMES
@@ -98,6 +97,7 @@ inline void createGnuplotScript(const std::string& rawDataFilename, const Integr
     if (lastDot != std::string::npos) {
         baseName = baseName.substr(0, lastDot);
     }
+
     std::string scriptName = "visualize_" + baseName + ".gp";
 
     // 3. GENERATE GNUPLOT SCRIPT
@@ -107,32 +107,66 @@ inline void createGnuplotScript(const std::string& rawDataFilename, const Integr
         return;
     }
 
-    gp << "# Gnuplot script generated automatically by MontecarloIntegrator\n";
+    gp << "# Gnuplot script generated automatically\n";
+
+    // --- INTERACTIVE TERMINAL SETTINGS ---
+    // If you have issues with Qt, uncomment the line below to try wxt or x11
+    // gp << "set terminal wxt size 800,800 enhanced font 'Arial,12'\n";
+
     gp << "set grid\n";
     gp << "set title 'Monte Carlo Visualization (" << dim << "D) - " << baseName << "'\n";
     gp << "set key outside\n";
+
+    // --- SET AXIS RANGES BASED ON DOMAIN ---
+    // This prevents Gnuplot from cutting off negative coordinates or corners
+    auto bounds = domain.getBounds();
+    double margin = 0.1; // 10% margin for better visibility
+
+    // Helper lambda to set range for an axis (0=x, 1=y, 2=z)
+    auto setRange = [&](int axisIdx, std::string axisName) {
+        if (axisIdx < dim) {
+            double min = bounds[axisIdx].first;
+            double max = bounds[axisIdx].second;
+            double span = max - min;
+            // Apply margin
+            gp << "set " << axisName << "range ["
+               << (min - span * margin) << ":" << (max + span * margin) << "]\n";
+        }
+    };
+
+    setRange(0, "x");
+    if (dim >= 2) setRange(1, "y");
+    if (dim >= 3) setRange(2, "z");
+
 
     // --- DIMENSIONAL LOGIC ---
     if (dim == 1) {
         gp << "set xlabel 'X'\n";
         gp << "unset ytics\n";
         gp << "set yrange [-1:1]\n";
-        // 1D: Plot X vs 0. Filter based on Col 2 (Status).
+        // 1D Logic:
+        // We plot points on the line Y=0.
+        // If Status (Col 2) is 0, Y=0 (Blue). Else Y=NaN (Hidden).
         gp << "plot '" << rawDataFilename << "' u 1:($2==0?0:1/0) w p pt 7 ps 0.4 lc rgb 'blue' t 'Outside', \\\n";
         gp << "     '" << rawDataFilename << "' u 1:($2==1?0:1/0) w p pt 7 ps 0.4 lc rgb 'red' t 'Inside'\n";
     }
     else if (dim == 2) {
         gp << "set size square\n";
         gp << "set xlabel 'X'\n set ylabel 'Y'\n";
-        // 2D: Plot X vs Y. Filter based on Col 3 (Status).
-        gp << "plot '" << rawDataFilename << "' u 1:2:($3==0?$2:1/0) w p pt 7 ps 0.4 lc rgb 'blue' t 'Outside', \\\n";
-        gp << "     '" << rawDataFilename << "' u 1:2:($3==1?$2:1/0) w p pt 7 ps 0.4 lc rgb 'red' t 'Inside'\n";
+        // 2D Logic:
+        // We plot X (Col 1) vs Y (Col 2).
+        // If Status (Col 3) is 0, Y=Col 2 (Blue). Else Y=NaN (Hidden).
+        // IMPORTANT: Do not pass 3 columns to 'plot' (u 1:2:...), pass only 2 (u 1:...) where Y is filtered.
+        gp << "plot '" << rawDataFilename << "' u 1:($3==0?$2:1/0) w p pt 7 ps 0.4 lc rgb 'blue' t 'Outside', \\\n";
+        gp << "     '" << rawDataFilename << "' u 1:($3==1?$2:1/0) w p pt 7 ps 0.4 lc rgb 'red' t 'Inside'\n";
     }
     else if (dim == 3) {
         gp << "set view equal xyz\n";
         gp << "set xlabel 'X'\n set ylabel 'Y'\n set zlabel 'Z'\n";
-        // 3D: Plot X vs Y vs Z. Filter based on Col 4 (Status).
-        // Note: Do NOT use the 4th column in the 'using' directive for position, only for the filter logic.
+        gp << "set view 60, 30\n";
+        // 3D Logic:
+        // We plot X (Col 1) vs Y (Col 2) vs Z (Col 3).
+        // If Status (Col 4) is 0, Z=Col 3 (Blue). Else Z=NaN (Hidden).
         gp << "splot '" << rawDataFilename << "' u 1:2:($4==0?$3:1/0) w p pt 7 ps 0.4 lc rgb 'blue' t 'Outside', \\\n";
         gp << "      '" << rawDataFilename << "' u 1:2:($4==1?$3:1/0) w p pt 7 ps 0.4 lc rgb 'red' t 'Inside'\n";
     }
@@ -140,17 +174,23 @@ inline void createGnuplotScript(const std::string& rawDataFilename, const Integr
         gp << "print 'Dimension not supported for visualization'\n";
     }
 
+    // --- CRUCIAL FOR INTERACTIVITY ---
+    // This command keeps the window open and responsive to mouse events until closed.
+    gp << "pause mouse close\n";
+
     gp.close();
 
-    // 4. EXECUTE GNUPLOT
-    std::cout << "Opening Gnuplot window..." << std::endl;
-    // The -p flag (persist) keeps the window open after the script finishes
-    std::string command = "gnuplot -p " + scriptName;
+    // 4. EXECUTE GNUPLOT IN BACKGROUND
+    std::cout << "Opening Interactive Gnuplot window in background..." << std::endl;
+    // We add ' &' at the end to detach the process from the current terminal.
+    // This prevents the C++ program from hanging/waiting for Gnuplot to close.
+    // We remove '-p' because 'pause mouse close' handles the persistence interactively.
+    std::string command = "gnuplot " + scriptName + " &";
     int result = std::system(command.c_str());
 
     if (result != 0) {
         std::cerr << "Warning: Could not open Gnuplot automatically (exit code " << result << ")." << std::endl;
-        std::cerr << "You can try running it manually: " << command << std::endl;
+        std::cerr << "Try running: " << command << std::endl;
     }
 }
 

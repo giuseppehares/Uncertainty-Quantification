@@ -54,7 +54,7 @@ int main() {
 
         // 2. Instantiate the Integration Domain
         Hypersphere<DIM> hsphere(RADIUS);
-        std::array<double, DIM> sides = {10.0,5.0,7.0};
+        std::array<double, DIM> sides = {10.0,5.0,10.0};
         HyperRectangle<DIM> hrectangle(sides);
 
         // 3. Instantiate the Parser
