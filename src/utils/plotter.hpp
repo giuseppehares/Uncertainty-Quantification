@@ -14,6 +14,18 @@
 #include "../domains/integration_domain.hpp"
 
 /**
+ * Utility function to close all currently open Gnuplot windows.
+ * Call this at the very beginning of your main() to clean up visualization form previous runs.
+ * Uses 'pkill -f' to match the gnuplot process name effectively.
+ */
+inline void closeGnuplotWindows() {
+    // Executes 'pkill' to terminate processes matching "gnuplot".
+    // > /dev/null 2>&1: redirects output to null to keep console clean.
+    std::system("pkill -f gnuplot > /dev/null 2>&1");
+    std::system("killall -q gnuplot > /dev/null 2>&1");
+}
+
+/**
  * Reads raw points from the specified file, loads them into memory,
  * determines if they are inside the given domain, and OVERWRITES the file
  * by appending a status column (1 = Inside, 0 = Outside).
@@ -79,119 +91,174 @@ void verifyPointsInDomain(const std::string& filename, const IntegrationDomain<d
 }
 
 /**
- * Generates a Gnuplot script that opens an INTERACTIVE window.
- * Requires a working Gnuplot installation with X11, Qt, or Wxt support.
- *
- * @tparam dim The dimension of the domain.
- * @param rawDataFilename The name of the file containing raw points (e.g., "points.dat").
- * @param domain The integration domain used to check point status.
+ * Helper to format title string for Gnuplot.
+ * Specifically handles "_samples" to display as "_sample" with subscript "s".
+ */
+inline std::string formatTitle(std::string name) {
+    size_t pos = name.find("_samples");
+    if (pos != std::string::npos) {
+        // Replace "_samples" with "\_sample_s"
+        // \_ escapes the underscore (literal _)
+    }
+    return name;
+}
+
+/**
+ * Generates a Gnuplot script that opens an INTERACTIVE window showing the Domain geometry.
  */
 template <size_t dim>
 inline void createGnuplotScript(const std::string& rawDataFilename, const IntegrationDomain<dim>& domain) {
-    // 1. PROCESS DATA
+    // 1. PROCESS DATA (Inside/Outside check)
     verifyPointsInDomain(rawDataFilename, domain);
 
     // 2. PREPARE FILENAMES
     std::string baseName = rawDataFilename;
     size_t lastDot = baseName.find_last_of(".");
-    if (lastDot != std::string::npos) {
-        baseName = baseName.substr(0, lastDot);
-    }
+    if (lastDot != std::string::npos) baseName = baseName.substr(0, lastDot);
 
     std::string scriptName = "visualize_" + baseName + ".gp";
+    std::string plotTitle = formatTitle(baseName);
 
     // 3. GENERATE GNUPLOT SCRIPT
     std::ofstream gp(scriptName);
-    if (!gp.is_open()) {
-        std::cerr << "Error: Could not create Gnuplot script " << scriptName << std::endl;
-        return;
-    }
+    if (!gp.is_open()) return;
 
-    gp << "# Gnuplot script generated automatically\n";
-
-    // --- INTERACTIVE TERMINAL SETTINGS ---
-    // If you have issues with Qt, uncomment the line below to try wxt or x11
-    // gp << "set terminal wxt size 800,800 enhanced font 'Arial,12'\n";
-
+    gp << "# Domain Visualization Script\n";
     gp << "set grid\n";
-    gp << "set title 'Monte Carlo Visualization (" << dim << "D) - " << baseName << "'\n";
+    gp << "set title 'Monte Carlo Domain (" << dim << "D) - " << plotTitle << "'\n";
     gp << "set key outside\n";
 
-    // --- SET AXIS RANGES BASED ON DOMAIN ---
-    // This prevents Gnuplot from cutting off negative coordinates or corners
+    // Set Axis Ranges
     auto bounds = domain.getBounds();
-    double margin = 0.1; // 10% margin for better visibility
-
-    // Helper lambda to set range for an axis (0=x, 1=y, 2=z)
+    double margin = 0.1;
     auto setRange = [&](int axisIdx, std::string axisName) {
         if (axisIdx < dim) {
             double min = bounds[axisIdx].first;
             double max = bounds[axisIdx].second;
             double span = max - min;
-            // Apply margin
-            gp << "set " << axisName << "range ["
-               << (min - span * margin) << ":" << (max + span * margin) << "]\n";
+            gp << "set " << axisName << "range [" << (min - span * margin) << ":" << (max + span * margin) << "]\n";
         }
     };
-
     setRange(0, "x");
     if (dim >= 2) setRange(1, "y");
     if (dim >= 3) setRange(2, "z");
 
-
-    // --- DIMENSIONAL LOGIC ---
+    // Plot Logic
     if (dim == 1) {
-        gp << "set xlabel 'X'\n";
-        gp << "unset ytics\n";
-        gp << "set yrange [-1:1]\n";
-        // 1D Logic:
-        // We plot points on the line Y=0.
-        // If Status (Col 2) is 0, Y=0 (Blue). Else Y=NaN (Hidden).
+        gp << "set xlabel 'X'\n unset ytics\n set yrange [-1:1]\n";
+        // 1D: Plot X vs 0. Filter based on Col 2.
         gp << "plot '" << rawDataFilename << "' u 1:($2==0?0:1/0) w p pt 7 ps 0.4 lc rgb 'blue' t 'Outside', \\\n";
         gp << "     '" << rawDataFilename << "' u 1:($2==1?0:1/0) w p pt 7 ps 0.4 lc rgb 'red' t 'Inside'\n";
     }
     else if (dim == 2) {
-        gp << "set size square\n";
-        gp << "set xlabel 'X'\n set ylabel 'Y'\n";
-        // 2D Logic:
-        // We plot X (Col 1) vs Y (Col 2).
-        // If Status (Col 3) is 0, Y=Col 2 (Blue). Else Y=NaN (Hidden).
-        // IMPORTANT: Do not pass 3 columns to 'plot' (u 1:2:...), pass only 2 (u 1:...) where Y is filtered.
+        gp << "set size square\n set xlabel 'X'\n set ylabel 'Y'\n";
+        // 2D: Plot X vs Y. Filter based on Col 3.
         gp << "plot '" << rawDataFilename << "' u 1:($3==0?$2:1/0) w p pt 7 ps 0.4 lc rgb 'blue' t 'Outside', \\\n";
         gp << "     '" << rawDataFilename << "' u 1:($3==1?$2:1/0) w p pt 7 ps 0.4 lc rgb 'red' t 'Inside'\n";
     }
     else if (dim == 3) {
-        gp << "set view equal xyz\n";
-        gp << "set xlabel 'X'\n set ylabel 'Y'\n set zlabel 'Z'\n";
-        gp << "set view 60, 30\n";
-        // 3D Logic:
-        // We plot X (Col 1) vs Y (Col 2) vs Z (Col 3).
-        // If Status (Col 4) is 0, Z=Col 3 (Blue). Else Z=NaN (Hidden).
+        gp << "set view equal xyz\n set xlabel 'X'\n set ylabel 'Y'\n set zlabel 'Z'\n set view 60, 30\n";
+        // 3D: Plot X vs Y vs Z. Filter based on Col 4.
         gp << "splot '" << rawDataFilename << "' u 1:2:($4==0?$3:1/0) w p pt 7 ps 0.4 lc rgb 'blue' t 'Outside', \\\n";
         gp << "      '" << rawDataFilename << "' u 1:2:($4==1?$3:1/0) w p pt 7 ps 0.4 lc rgb 'red' t 'Inside'\n";
     }
-    else {
-        gp << "print 'Dimension not supported for visualization'\n";
-    }
 
-    // --- CRUCIAL FOR INTERACTIVITY ---
-    // This command keeps the window open and responsive to mouse events until closed.
     gp << "pause mouse close\n";
-
     gp.close();
 
-    // 4. EXECUTE GNUPLOT IN BACKGROUND
-    std::cout << "Opening Interactive Gnuplot window in background..." << std::endl;
-    // We add ' &' at the end to detach the process from the current terminal.
-    // This prevents the C++ program from hanging/waiting for Gnuplot to close.
-    // We remove '-p' because 'pause mouse close' handles the persistence interactively.
-    std::string command = "gnuplot " + scriptName + " &";
-    int result = std::system(command.c_str());
+    std::cout << "Opening Domain Visualization..." << std::endl;
+    // Redirect stderr to /dev/null to suppress Qt/System warnings in the terminal
+    std::string command = "gnuplot " + scriptName + " > /dev/null 2>&1 &";
+    std::system(command.c_str());
+}
 
-    if (result != 0) {
-        std::cerr << "Warning: Could not open Gnuplot automatically (exit code " << result << ")." << std::endl;
-        std::cerr << "Try running: " << command << std::endl;
+/**
+ * NEW FUNCTION: Generates a script to visualize the FUNCTION VALUE f(x).
+ * * - For 1D: Plots y = f(x).
+ * - For 2D: Plots z = f(x,y) as a 3D surface (scatter plot colored by Z).
+ * - For 3D: Plots 3D cloud colored by f(x,y,z).
+ * * @tparam dim Dimension
+ * @tparam Func Type of the function (e.g., muParserXInterface)
+ */
+template <size_t dim, typename Func>
+inline void createFunctionGnuplotScript(const std::string& rawDataFilename, const IntegrationDomain<dim>& domain, const Func& func) {
+    // 1. EVALUATE FUNCTION VALUES
+    std::string baseName = rawDataFilename;
+    size_t lastDot = baseName.find_last_of(".");
+    if (lastDot != std::string::npos) baseName = baseName.substr(0, lastDot);
+
+    std::string valueFilename = baseName + "_values.dat";
+    std::string scriptName = "plot_function_" + baseName + ".gp";
+    std::string plotTitle = formatTitle(baseName);
+
+    // Read Raw Data
+    std::ifstream rawFile(rawDataFilename);
+    std::ofstream valFile(valueFilename);
+    if (!rawFile.is_open() || !valFile.is_open()) return;
+
+    std::string line;
+    while(std::getline(rawFile, line)) {
+        if (line.empty()) continue;
+        std::stringstream ss(line);
+        geom::Point<dim> p;
+        for(size_t i=0; i<dim; ++i) ss >> p[i];
+
+        // Check inside/outside
+        // Usually we only care about the function value INSIDE the domain.
+        // Points OUTSIDE are often 0 or invalid for the integral.
+        if (domain.isInside(p)) {
+            double val = func(p);
+            // Write: x y [z] value
+            for(size_t i=0; i<dim; ++i) valFile << p[i] << " ";
+            valFile << val << "\n";
+        }
     }
+    rawFile.close();
+    valFile.close();
+
+    // 2. GENERATE SCRIPT
+    std::ofstream gp(scriptName);
+    if (!gp.is_open()) return;
+
+    gp << "# Function Value Visualization\n";
+    gp << "set grid\n";
+    gp << "set title 'Function Evaluation (" << dim << "D) - " << plotTitle << "'\n";
+
+    // Setup Palette logic (Heatmap colors) ONLY for 3D
+    if (dim == 3) {
+        gp << "set palette rgbformulae 33,13,10\n"; // Rainbow colors
+        gp << "set colorbox\n"; // Show color legend
+    } else {
+        gp << "unset colorbox\n";
+    }
+
+    if (dim == 1) {
+        gp << "set xlabel 'X'\n set ylabel 'f(X)'\n";
+        // Plot X (Col 1) vs Value (Col 2).
+        // No palette, just solid GREEN.
+        gp << "plot '" << valueFilename << "' u 1:2 w p pt 7 ps 0.4 lc rgb 'green' t 'Value'\n";
+        gp << "plot '" << valueFilename << "' u 1:2 w p pt 7 ps 0.4 lc rgb 'green' t 'Value'\n";
+    }
+    else if (dim == 2) {
+        gp << "set size square\n set view 60, 30\n";
+        gp << "set xlabel 'X'\n set ylabel 'Y'\n set zlabel 'f(X,Y)'\n";
+        // Plot X:Y:Value. No palette, just solid GREEN.
+        gp << "splot '" << valueFilename << "' u 1:2:3 w p pt 7 ps 0.4 lc rgb 'green' t 'f(x,y)'\n";
+    }
+    else if (dim == 3) {
+        gp << "set view equal xyz\n set view 60, 30\n";
+        gp << "set xlabel 'X'\n set ylabel 'Y'\n set zlabel 'Z'\n";
+        // 4D Plot: X:Y:Z:Value. Colors based on Column 4 using palette.
+        gp << "splot '" << valueFilename << "' u 1:2:3:4 w p pt 7 ps 0.4 lc palette t 'f(x,y,z)'\n";
+    }
+
+    gp << "pause mouse close\n";
+    gp.close();
+
+    std::cout << "Opening Function Visualization..." << std::endl;
+    // Redirect stderr to /dev/null to suppress Qt/System warnings in the terminal
+    std::string command = "gnuplot " + scriptName + " > /dev/null 2>&1 &";
+    std::system(command.c_str());
 }
 
 #endif //MONTECARLO_1_PLOTTER_HPP

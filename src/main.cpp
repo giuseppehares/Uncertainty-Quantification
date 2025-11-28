@@ -22,7 +22,7 @@
 
 // Simulation parameters
 #define NUM_POINTS 10000
-#define DIM        3
+#define DIM        2
 #define RADIUS     10.0
 
 // Path to the file containing the function.
@@ -47,6 +47,8 @@ int main() {
     using namespace MuParserInterface;
     using namespace std;
 
+    closeGnuplotWindows(); // clears open gnuplot windows
+
     try {
         // 1. Read the mathematical expression from the file
         //    (e.g., "x[0]*x[0]" for x^2)
@@ -54,7 +56,7 @@ int main() {
 
         // 2. Instantiate the Integration Domain
         Hypersphere<DIM> hsphere(RADIUS);
-        std::array<double, DIM> sides = {10.0,5.0,10.0};
+        std::array<double, DIM> sides = {10.0,7.0};
         HyperRectangle<DIM> hrectangle(sides);
 
         // 3. Instantiate the Parser
@@ -77,7 +79,10 @@ int main() {
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
         // Generate plot if flagged
-        if (PLOT) createGnuplotScript("hsphere_samples.dat", hsphere);
+        if (PLOT){
+            createGnuplotScript("hsphere_samples.dat", hsphere);
+            createFunctionGnuplotScript("hsphere_samples.dat", hsphere, parser);
+        }
 
 
         // ---  HYPERRECTANGLE ---
@@ -94,7 +99,10 @@ int main() {
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
         // Generate plot if flagged
-        if (PLOT) createGnuplotScript("hrectangle_samples.dat", hrectangle);
+        if (PLOT) {
+            createGnuplotScript("hrectangle_samples.dat", hrectangle);
+            createFunctionGnuplotScript("hrectangle_samples.dat", hrectangle, parser);
+        }
 
 
 
