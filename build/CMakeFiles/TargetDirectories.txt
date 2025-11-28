@@ -1,3 +1,0 @@
-/shared-folder/AMSC/montecarlo-01/build/CMakeFiles/montecarlo_1.dir
-/shared-folder/AMSC/montecarlo-01/build/CMakeFiles/edit_cache.dir
-/shared-folder/AMSC/montecarlo-01/build/CMakeFiles/rebuild_cache.dir
