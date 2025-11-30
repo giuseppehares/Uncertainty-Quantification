@@ -13,50 +13,58 @@ using namespace std;
 using namespace geom;
 
 template <size_t dim>
-class Integrator {
+class Integrator
+{
 protected:
-    const IntegrationDomain<dim>& domain;
+    const IntegrationDomain<dim> &domain;
 
     vector<mt19937> randomizer;
 
     vector<Point<dim>> initializeRandomizer(int numbers)
     {
-        //Inizializzo i seed per i generatori di numeri casuali
+        // Inizializzo i seed per i generatori di numeri casuali
         seed_seq seq{1, 2, 3, 4, 5};
         vector<uint32_t> seeds(dim);
         seq.generate(seeds.begin(), seeds.end());
 
-        //Creo 'dim' generatori indipendenti (uno per ogni dimensione)
+        // Creo 'dim' generatori indipendenti (uno per ogni dimensione)
         array<mt19937, dim> engines;
         for (size_t i = 0; i < dim; ++i)
             engines[i].seed(seeds[i]);
 
-        //Creo un array di distribuzioni uniformi (una per ogni dimensione)
+        // Creo un array di distribuzioni uniformi (una per ogni dimensione)
         array<uniform_real_distribution<double>, dim> distributions;
         for (size_t i = 0; i < dim; ++i)
         {
             auto bounds = this->domain.getBounds();
             distributions[i] = uniform_real_distribution<double>(bounds[i].first,
-                                                                    bounds[i].second);
+                                                                 bounds[i].second);
         }
 
-        //Array di vettori: per ogni dimensione, un vettore di 'numbers' valori
+        // Array di vettori: per ogni dimensione, un vettore di 'numbers' valori
         vector<Point<dim>> random_numbers;
         random_numbers.reserve(numbers);
 
-        //Apro file di output
+        // Apro file di output
         std::ofstream outfile;
-        if (typeid(domain) == typeid(Hypersphere<dim>)) {
+        if (typeid(domain) == typeid(Hypersphere<dim>))
+        {
             outfile.open("hsphere_samples.dat");
         }
-        else if (typeid(domain) == typeid(HyperRectangle<dim>)) {
+        else if (typeid(domain) == typeid(Cylinder<dim>))
+        {
+            outfile.open("cylinder_samples.dat");
+        }
+        else if (typeid(domain) == typeid(HyperRectangle<dim>))
+        {
             outfile.open("hrectangle_samples.dat");
         }
-        else {
+        else
+        {
             outfile.open("generic_samples.dat");
         }
 
-        //Genero 'numbers' punti nel dominio, uno per riga
+        // Genero 'numbers' punti nel dominio, uno per riga
         for (int j = 0; j < numbers; ++j)
         {
             Point<dim> x;

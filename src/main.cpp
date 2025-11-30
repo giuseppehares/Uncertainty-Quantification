@@ -11,6 +11,7 @@
 // Include domain and integrator headers
 #include "domains/hypersphere.hpp"
 #include "domains/hyperRectangle.hpp"
+#include "domains/3Dcylinder.hpp"
 #include "domains/integration_domain.hpp"
 #include "integrators/montecarlo_integrator.hpp"
 #include "utils/plotter.hpp"
@@ -21,9 +22,12 @@
 #define PLOT true
 
 // Simulation parameters
-#define NUM_POINTS 10000
-#define DIM        2
+#define NUM_POINTS 5000
+#define DIM        3
 #define RADIUS     10.0
+#define CYLINDER_RADIUS 5.0
+#define CYLINDER_HEIGHT 10.0
+
 
 // Path to the file containing the function.
 // "../" assumes you run the executable from a subdirectory (like 'build/' or 'src/')
@@ -56,8 +60,9 @@ int main() {
 
         // 2. Instantiate the Integration Domain
         Hypersphere<DIM> hsphere(RADIUS);
-        std::array<double, DIM> sides = {10.0,7.0};
+        std::array<double, DIM> sides = {10.0,5.0,10.0};
         HyperRectangle<DIM> hrectangle(sides);
+        Cylinder<DIM> cylinder(CYLINDER_RADIUS, CYLINDER_HEIGHT);
 
         // 3. Instantiate the Parser
         //    We specify <DIM, Point<DIM>> to ensure the parser accepts
@@ -67,7 +72,7 @@ int main() {
         // 4. Instantiate the Integrator
         MontecarloIntegrator<DIM> integrator(hsphere);
         MontecarloIntegrator<DIM> rectangleIntegrator(hrectangle);
-
+        MontecarloIntegrator<DIM> cylinderIntegrator(cylinder);
         // --- HYPERSPHERE ---
         std::cout << "Starting integration of function: " << expression << std::endl;
         std::cout << "Samples: " << NUM_POINTS << std::endl;
@@ -94,10 +99,15 @@ int main() {
         std::cout << " ], Dim: " << DIM << ")" << std::endl;
 
         result = rectangleIntegrator.integrate(parser, NUM_POINTS);
+        //std::cout << "Domain: Cylinder (Radius: " << CYLINDER_RADIUS 
+        //  << ", Height: " << CYLINDER_HEIGHT << ")" << std::endl;
+
         // 6. Output Result
         std::cout << "------------------------------------------------" << std::endl;
         std::cout << "Result: " << result << std::endl;
         std::cout << "------------------------------------------------" << std::endl;
+
+        
         // Generate plot if flagged
         if (PLOT) {
             createGnuplotScript("hrectangle_samples.dat", hrectangle);
@@ -105,12 +115,25 @@ int main() {
         }
 
 
+        // --- CYLINDER ---
+        std::cout << "\nDomain: Cylinder (Radius: " << CYLINDER_RADIUS 
+                  << ", Height: " << CYLINDER_HEIGHT << ")" << std::endl;
 
-    } catch (const exception& e) {
+        result = cylinderIntegrator.integrate(parser, NUM_POINTS);
+        
+        std::cout << "------------------------------------------------" << std::endl;
+        std::cout << "Result: " << result << std::endl;
+        std::cout << "------------------------------------------------" << std::endl;
+        
+        // Generate plot if flagged
+        if (PLOT) {
+            createGnuplotScript("cylinder_samples.dat", cylinder);
+            createFunctionGnuplotScript("cylinder_samples.dat", cylinder, parser);
+        }
+     } catch (const exception& e) {
         cerr << "CRITICAL ERROR: " << e.what() << endl;
         return 1;
-    }
-
+        }
     return 0;
 }
 

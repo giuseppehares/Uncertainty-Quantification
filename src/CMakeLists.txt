@@ -4,7 +4,7 @@ project(montecarlo_1 CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(../common/cmake-common.cmake)
+#include(../common/cmake-common.cmake)
 
 set(MUPARSERX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(MUPARSERX_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
