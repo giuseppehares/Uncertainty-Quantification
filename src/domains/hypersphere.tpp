@@ -32,8 +32,5 @@ bool Hypersphere<dim>::isInside(const Point<dim> &point) const{
     for(size_t k = 0; k<dim; ++k){
         norm+=std::pow(point[k], 2);
     }
-    if(std::sqrt(norm)<= radius){
-        return true;
-    }
-    else return false;
+    return std::sqrt(norm) <= radius;
 }
