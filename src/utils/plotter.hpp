@@ -92,14 +92,30 @@ void verifyPointsInDomain(const std::string& filename, const IntegrationDomain<d
 
 /**
  * Helper to format title string for Gnuplot.
- * Specifically handles "_samples" to display as "_sample" with subscript "s".
+ * Removes "_samples" and replaces underscores with spaces to avoid Gnuplot subscript formatting.
  */
 inline std::string formatTitle(std::string name) {
-    size_t pos = name.find("_samples");
+    std::string target = "_samples";
+    size_t pos = name.find(target);
+
+    // 1. Gestione specifica di "_samples"
     if (pos != std::string::npos) {
-        // Replace "_samples" with "\_sample_s"
-        // \_ escapes the underscore (literal _)
+        // OPZIONE A: Vuoi solo "hsphere" (rimuovi la parte finale)
+        name.erase(pos, target.length());
+
+        // OPZIONE B: Se preferisci "hsphere domain", commenta la riga sopra e usa questa:
+        // name.replace(pos, target.length(), " domain");
     }
+
+    // 2. Pulizia generale per Gnuplot
+    // Gnuplot usa '_' per i pedici. Se il nome contiene altri underscore (es. "my_sphere"),
+    // la formattazione si romperebbe ancora. Li sostituiamo con spazi.
+    for (auto &c : name) {
+        if (c == '_') {
+            c = ' ';
+        }
+    }
+
     return name;
 }
 
