@@ -51,7 +51,7 @@ protected:
         {
             outfile.open("hsphere_samples.dat");
         }
-        else if (typeid(domain) == typeid(Cylinder<dim>))
+        else if (typeid(domain) == typeid(HyperCylinder<dim>))
         {
             outfile.open("cylinder_samples.dat");
         }

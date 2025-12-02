@@ -11,7 +11,7 @@
 // Include domain and integrator headers
 #include "domains/hypersphere.hpp"
 #include "domains/hyperRectangle.hpp"
-#include "domains/3Dcylinder.hpp"
+#include "domains/hypercylinder.hpp"
 #include "domains/integration_domain.hpp"
 #include "integrators/montecarlo_integrator.hpp"
 #include "utils/plotter.hpp"
@@ -19,11 +19,11 @@
 // --- CONFIGURATION ---
 
 // If true generates PLOT (checks in the specific class if the chosen dimension allows it
-#define PLOT true
+#define PLOT false
 
 // Simulation parameters
 #define NUM_POINTS 5000
-#define DIM        3
+#define DIM        4
 #define RADIUS     10.0
 #define CYLINDER_RADIUS 5.0
 #define CYLINDER_HEIGHT 10.0
@@ -60,9 +60,9 @@ int main() {
 
         // 2. Instantiate the Integration Domain
         Hypersphere<DIM> hsphere(RADIUS);
-        std::array<double, DIM> sides = {10.0,5.0,10.0};
+        std::array<double, DIM> sides = {10.0,5.0,10.0,5.0};
         HyperRectangle<DIM> hrectangle(sides);
-        Cylinder<DIM> cylinder(CYLINDER_RADIUS, CYLINDER_HEIGHT);
+        HyperCylinder<DIM> cylinder(CYLINDER_RADIUS, CYLINDER_HEIGHT);
 
         // 3. Instantiate the Parser
         //    We specify <DIM, Point<DIM>> to ensure the parser accepts
