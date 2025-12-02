@@ -10,7 +10,7 @@
 
 // Include domain and integrator headers
 #include "domains/hypersphere.hpp"
-#include "domains/hyperRectangle.hpp"
+#include "domains/hyperrectangle.hpp"
 #include "domains/hypercylinder.hpp"
 #include "domains/integration_domain.hpp"
 #include "integrators/montecarlo_integrator.hpp"

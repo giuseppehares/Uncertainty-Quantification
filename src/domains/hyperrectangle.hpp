@@ -21,6 +21,6 @@ private:
     array<double, dim> dimensions;
 };
 
-#include "hyperRectangle.tpp"
+#include "hyperrectangle.tpp"
 
 #endif //MONTECARLO_1_HYPERRECTANGLE_HPP
