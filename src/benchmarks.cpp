@@ -3,7 +3,7 @@
 //
 #include "benchmarks.hpp"
 
-const std::vector<size_t> n_samples_vector = {10'000, 100'000, 1'000'000, 10'000'000, 100'000'000, 1'000'000'000};
+const std::vector<size_t> n_samples_vector = {10'000, 50'000, 100'000, 500'000, 1'000'000, /*5'000'000*/};
 unsigned int n_threads;
 
 void saveResults(const std::string &filename,const std::vector<results> &results) {
@@ -16,7 +16,7 @@ void saveResults(const std::string &filename,const std::vector<results> &results
     for (const auto &result : results) {
         outfile << result.n_samples << "\t"
              << result.integration_result << "\t"
-            << result.duration << "\t";
+            << result.duration << "\n";
     }
     outfile.close();
 }
@@ -30,6 +30,8 @@ void circleIntegration() {
 
     Hypersphere<2> circle(5); // Circle centered in (0,0) with radius 5.;
     MontecarloIntegrator<2> integrator(circle);
+    
+    std::cout <<"2D Circle Integration:"<<std::endl<<std::endl;
 
     for (size_t n_i: n_samples_vector) {
         auto startTimer = std::chrono::high_resolution_clock::now();
@@ -46,16 +48,17 @@ void circleIntegration() {
         }
 
         // Printing the standard method line
-        std::cout << std::setw(12) << n_i
-                  << std::setw(18) << std::fixed << std::setprecision(6) << result << std::endl
-                  << std::setw(18) << duration.count()
+
+        std::cout<< std::setw(12) << n_i <<" Samples"
+                  << std::setw(18) << std::fixed << std::setprecision(6) << result 
+                  << std::setw(18) << duration.count() << "ms" <<std::endl;
 ;
     }
     std::cout << "\nSaved txt file: resultsCircle.txt\n";
     saveResults("resultsCircle.txt",circleResults);
 };
 
-void benchmarks() {
+void runBenchmarks() {
     n_threads = std::thread::hardware_concurrency();
     if (n_threads == 0) {
         // fallback
@@ -63,4 +66,5 @@ void benchmarks() {
     }
     circleIntegration();
 }
+
 
