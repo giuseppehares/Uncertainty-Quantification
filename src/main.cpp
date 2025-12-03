@@ -15,6 +15,8 @@
 #include "domains/integration_domain.hpp"
 #include "integrators/montecarlo_integrator.hpp"
 #include "utils/plotter.hpp"
+#include "benchmarks.hpp"
+
 
 // --- CONFIGURATION ---
 
@@ -32,7 +34,7 @@
 // Path to the file containing the function.
 // "../" assumes you run the executable from a subdirectory (like 'build/' or 'src/')
 // and the file is located in the repository root (the parent folder).
-#define FUNCTION_FILE "../../function.txt"
+#define FUNCTION_FILE "../function.txt"
 
 // --- FUNCTION PROTOTYPES ---
 
@@ -52,6 +54,7 @@ int main() {
     using namespace std;
 
     closeGnuplotWindows(); // clears open gnuplot windows
+    benchmarks();
 
     try {
         // 1. Read the mathematical expression from the file
