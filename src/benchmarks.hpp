@@ -20,6 +20,7 @@
 #include <functional>
 #include <thread>
 #include <cmath>
+#include "utils/plotter.hpp"
 
 // Struct used to write through the save results function the results in a file of name file_name
 struct results {
@@ -34,6 +35,7 @@ void uniDimIntegration();
 void circleIntegration();
 void sphereIntegration();
 void rectangularIntegration();
+void cylinderIntegration();
 void parallelepipedIntegration();
 void fiveDimIntegration();
 void fourDimIntegration();
@@ -41,7 +43,10 @@ void eightDimIntegration();
 void twelveDimIntegration();
 
 // Function that call all the others
-void benchmarks();
+void runBenchmarks(bool useGnuplot);
+
+// executes all benchmarks on parsed function.txt's function
+void runBenchmarks(const std::string& expression,bool useGnuplot);
 
 
 #endif //MONTECARLO_1_BENCHMARKS_HPP
