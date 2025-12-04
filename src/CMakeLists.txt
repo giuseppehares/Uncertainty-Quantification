@@ -19,7 +19,9 @@ main.cpp
 ${SOURCES}
         integrators/integrator.hpp
         domains/hyperrectangle.hpp
-        domains/hyperrectangle.tpp)
+        domains/hyperrectangle.tpp
+        domains/polytope.hpp
+        domains/polytope.tpp)
 
 #Boost
 find_package(Boost REQUIRED COMPONENTS iostreams filesystem system)

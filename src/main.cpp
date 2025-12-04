@@ -19,11 +19,11 @@
 // --- CONFIGURATION ---
 
 // If true generates PLOT (checks in the specific class if the chosen dimension allows it
-#define PLOT false
+#define PLOT true
 
 // Simulation parameters
 #define NUM_POINTS 5000
-#define DIM        4
+#define DIM        3
 #define RADIUS     10.0
 #define CYLINDER_RADIUS 5.0
 #define CYLINDER_HEIGHT 10.0
@@ -32,7 +32,7 @@
 // Path to the file containing the function.
 // "../" assumes you run the executable from a subdirectory (like 'build/' or 'src/')
 // and the file is located in the repository root (the parent folder).
-#define FUNCTION_FILE "../../function.txt"
+#define FUNCTION_FILE "../function.txt"
 
 // --- FUNCTION PROTOTYPES ---
 
@@ -60,7 +60,7 @@ int main() {
 
         // 2. Instantiate the Integration Domain
         Hypersphere<DIM> hsphere(RADIUS);
-        std::array<double, DIM> sides = {10.0,5.0,10.0,5.0};
+        std::array<double, DIM> sides = {10.0,5.0,10.0};
         HyperRectangle<DIM> hrectangle(sides);
         HyperCylinder<DIM> cylinder(CYLINDER_RADIUS, CYLINDER_HEIGHT);
 
