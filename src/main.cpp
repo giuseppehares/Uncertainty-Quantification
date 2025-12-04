@@ -21,7 +21,7 @@
 // --- CONFIGURATION ---
 
 // If true generates PLOT (checks in the specific class if the chosen dimension allows it
-#define PLOT false
+#define PLOT true
 
 // Simulation parameters
 #define NUM_POINTS 5000
@@ -34,7 +34,7 @@
 // Path to the file containing the function.
 // "../" assumes you run the executable from a subdirectory (like 'build/' or 'src/')
 // and the file is located in the repository root (the parent folder).
-#define FUNCTION_FILE "../function.txt"
+#define FUNCTION_FILE "../../function.txt"
 
 // --- FUNCTION PROTOTYPES ---
 
@@ -48,15 +48,23 @@ std::string readFunctionFromFile(const std::string& filename);
 
 // --- MAIN ---
 
-int main() {
-    // Namespace aliases for cleaner code
+int main(int argc, char* argv[]) {
     using namespace MuParserInterface;
     using namespace std;
 
     closeGnuplotWindows(); // clears open gnuplot windows
-    benchmarks();
 
-    try {
+    bool run_benchmarks = false;
+    if (argc > 1 && std::string(argv[1]) == "bench") {                //Benchmark use
+        run_benchmarks = true;
+    }
+
+    if (run_benchmarks) {
+        runBenchmarks();
+    } else{
+
+    
+    try {                                                             //Previous setup
         // 1. Read the mathematical expression from the file
         //    (e.g., "x[0]*x[0]" for x^2)
         string expression = readFunctionFromFile(FUNCTION_FILE);
@@ -137,11 +145,16 @@ int main() {
         cerr << "CRITICAL ERROR: " << e.what() << endl;
         return 1;
         }
+    }
+        
     return 0;
 }
 
 
 // --- FUNCTION IMPLEMENTATIONS ---
+
+
+
 
 std::string readFunctionFromFile(const std::string& filename) {
     std::ifstream file(filename);
