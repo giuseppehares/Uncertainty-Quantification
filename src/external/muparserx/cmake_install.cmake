@@ -1,4 +1,4 @@
-# Install script for directory: /home/user/Dokumente/GitHub/muparserx
+# Install script for directory: /home/domenico/amsc/montecarlo_1/src/external/muparserx
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -42,83 +42,73 @@ if(NOT DEFINED CMAKE_OBJDUMP)
   set(CMAKE_OBJDUMP "/usr/bin/objdump")
 endif()
 
-if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE STATIC_LIBRARY FILES "/home/user/Dokumente/GitHub/muparserx/libmuparserx.a")
+if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE STATIC_LIBRARY FILES "/home/domenico/amsc/montecarlo_1/src/external/muparserx/libmuparserx.a")
 endif()
 
-if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig" TYPE FILE FILES "/home/user/Dokumente/GitHub/muparserx/muparserx.pc")
+if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig" TYPE FILE FILES "/home/domenico/amsc/montecarlo_1/src/external/muparserx/muparserx.pc")
 endif()
 
-if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/share/cmake/muparserx" TYPE FILE FILES
-    "/home/user/Dokumente/GitHub/muparserx/cmake/muparserxConfig.cmake"
-    "/home/user/Dokumente/GitHub/muparserx/muparserxConfigVersion.cmake"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/cmake/muparserxConfig.cmake"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/muparserxConfigVersion.cmake"
     )
 endif()
 
-if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/include/muparserx" TYPE FILE FILES
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpDefines.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpError.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpFuncCmplx.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpFuncCommon.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpFuncMatrix.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpFuncNonCmplx.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpFuncStr.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpFwdDecl.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpICallback.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIOprt.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIOprtBinShortcut.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIPackage.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIPrecedence.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIToken.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIValReader.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIValue.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpIfThenElse.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpMatrix.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpMatrixError.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtBinAssign.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtBinCommon.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtBinShortcut.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtCmplx.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtIndex.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtMatrix.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtNonCmplx.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpOprtPostfixCommon.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpPackageCmplx.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpPackageCommon.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpPackageMatrix.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpPackageNonCmplx.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpPackageStr.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpPackageUnit.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpParser.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpParserBase.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpParserMessageProvider.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpRPN.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpScriptTokens.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpStack.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpStringConversionHelper.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpTest.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpTokenReader.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpTypes.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpValReader.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpValue.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpValueCache.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/mpVariable.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/suSortPred.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/suStringTokens.h"
-    "/home/user/Dokumente/GitHub/muparserx/parser/utGeneric.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpDefines.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpError.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpFuncCmplx.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpFuncCommon.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpFuncMatrix.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpFuncNonCmplx.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpFuncStr.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpFwdDecl.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpICallback.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIOprt.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIOprtBinShortcut.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIPackage.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIPrecedence.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIToken.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIValReader.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIValue.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpIfThenElse.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpMatrix.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpMatrixError.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtBinAssign.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtBinCommon.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtBinShortcut.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtCmplx.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtIndex.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtMatrix.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtNonCmplx.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpOprtPostfixCommon.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpPackageCmplx.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpPackageCommon.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpPackageMatrix.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpPackageNonCmplx.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpPackageStr.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpPackageUnit.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpParser.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpParserBase.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpParserMessageProvider.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpRPN.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpScriptTokens.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpStack.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpStringConversionHelper.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpTest.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpTokenReader.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpTypes.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpValReader.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpValue.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpValueCache.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/mpVariable.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/suSortPred.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/suStringTokens.h"
+    "/home/domenico/amsc/montecarlo_1/src/external/muparserx/parser/utGeneric.h"
     )
 endif()
 
-if(CMAKE_INSTALL_COMPONENT)
-  set(CMAKE_INSTALL_MANIFEST "install_manifest_${CMAKE_INSTALL_COMPONENT}.txt")
-else()
-  set(CMAKE_INSTALL_MANIFEST "install_manifest.txt")
-endif()
-
-string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
-       "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/user/Dokumente/GitHub/muparserx/${CMAKE_INSTALL_MANIFEST}"
-     "${CMAKE_INSTALL_MANIFEST_CONTENT}")

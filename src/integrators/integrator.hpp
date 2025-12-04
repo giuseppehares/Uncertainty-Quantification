@@ -8,6 +8,9 @@
 #include <vector>
 
 #include "../domains/integration_domain.hpp"
+#include "../domains/hypersphere.hpp"
+#include "../domains/hypercylinder.hpp"
+#include "../domains/hyperrectangle.hpp"
 
 using namespace std;
 using namespace geom;

@@ -3,29 +3,13 @@ Montecarlo Integration
 This project implements a Monte Carlo integration algorithm in C++ to calculate definite integrals over N-dimensional hyperspheres and hyperrectangles. The software can use the **muParserX** library to parse mathematical functions at runtime.
 
 ## ⚙️ Configuration
-
-Before compiling, you can configure the simulation parameters by modifying the macros defined in the main source file.
-
-Open `src/main.cpp` and adjust the following `#define` values according to your needs:
-
-```cpp
-// Configuration examples in src/main.cpp
-
-// Dimension of the space (e.g., 1 for line, 2 for plane, 3 for 3D space, etc.)
-#define DIM 3 
-
-// Radius of the integration hypersphere
-#define RADIUS 10.0
-
-// Sides of the hyperrectangle by modifying the values of the variablez
-std::array<double, DIM>
-
-// Number of random samples to generate (higher values increase precision)
-#define NUM_POINTS 1000000
-
-// If you want to plot the generated points to visualize the integration in 1D,2D or 3D
-#define PLOT true
+When the program runs, it will ask you if you want to use the function written in function.txt or use the hardcoded functions inside.  
+After that it will ask if you want to plot (Remember: it only works for the following dimensions: 1D,2D,3D)  
+To close all the windows use the following command from terminal:
+```bash
+pkill -f gnuplot
 ```
+
 ## 📝 How to Write the Function (muParserX)
 
 Before compiling the program, enter the function to integrate in the function.txt file located in the root of the repository.  
@@ -42,23 +26,21 @@ sin(x) * exp(y) + (z^2 / 2)
 ```
 ## 🚀 Build and Run
 Ensure you have CMake, a C++ compiler, and muParserX installed.  
-1. Navigate to the source directory:
-  ```bash
-  cd src
-  ```
-2. Create the build directory and enter it:
+From the root of the project:  
+  
+1. Create the build directory and enter it:
   ```bash
   mkdir build
   ```
-3. Generate the build files:
+2. Generate the build files:
   ```bash
   cmake ..
   ```
-4. Compile the project:
+3. Compile the project:
   ```bash
   make
   ```
-5. Run the executable:
+4. Run the executable:
   ```bash
   ./montecarlo_1
   ```

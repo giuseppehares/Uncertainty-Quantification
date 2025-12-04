@@ -16,6 +16,7 @@ include_directories(external/muparserx/parser)
 file(GLOB SOURCES src/*.cpp)
 add_executable(montecarlo_1
 main.cpp
+benchmarks.cpp
 ${SOURCES}
         integrators/integrator.hpp
         domains/hyperrectangle.hpp
