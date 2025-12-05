@@ -2,52 +2,14 @@
 #include <string>
 #include <fstream>
 #include <limits>
+#include "utils/plotter.hpp"
 #include "benchmarks.hpp"
+
 // Path to the file containing the function.
 #define FUNCTION_FILE "../function.txt"
 
 // --- FUNCTION PROTOTYPES ---
 std::string readFunctionFromFile(const std::string& filename);
-
-// Python function to plot data using an external script 
-void plot_with_python(const std::string& datafile,
-                      int dim,
-                      bool has_values,
-                      bool has_status,
-                      const std::string& title = "",
-                      const std::string& save_path = "",
-                      bool show = true)
-{   
-    // Path of Python script
-    std::string script = "/utils/plotter.py";
-
-    // python vs python3 cross-platform
-    std::string python_exec =
-#ifdef _WIN32
-        "python";
-#else
-        "python3";
-#endif
-
-    std::string cmd = python_exec + " \"" + script + "\" \"" + datafile + "\""
-                    + " --dim " + std::to_string(dim);
-
-    if (has_values)  cmd += " --has-values";
-    if (has_status)  cmd += " --has-status";
-    if (!show)       cmd += " --no-show";
-
-    if (!save_path.empty()) {
-        cmd += " --save \"" + save_path + "\"";
-    }
-    if (!title.empty()) {
-        cmd += " --title \"" + title + "\"";
-    }
-
-    int ret = std::system(cmd.c_str());
-    if (ret != 0) {
-        std::cerr << "Python plot failed with exit code " << ret << "\n";
-    }
-}
 
 // --- MAIN ---
 
@@ -70,43 +32,43 @@ int main() {
         std::cerr << "Invalid input." << std::endl;
         return 1;
     }
+    // Clears buffer until next line
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-    // Choice of visualizing results with Python (matplotlib)
-    std::cout << "Enable Python visualization for results? (y/n): ";
-    char pyChoice;
-    std::cin >> pyChoice;
-
+    // Choice of visualizing with gnuPlot
+    std::cout << "Enable Gnuplot visualization for results? (y/n): ";
+    char gpChoice;
+    std::cin >> gpChoice;
     // Clears buffer
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-    // flag: usare o meno il plot via script Python
-    bool usePythonPlot = (pyChoice == 'y' || pyChoice == 'Y');
+    bool useGnuplot = (gpChoice == 'y' || gpChoice == 'Y');
 
     if (choice == 1) {
         try {
             std::string expression = readFunctionFromFile(FUNCTION_FILE);
             std::cout << "\nLoaded expression: " << expression << std::endl;
             std::cout << "Starting PARSER benchmarks..." << std::endl;
-            // passa il flag al benchmark: se true userà plot_with_python(...)
-            runBenchmarks(expression, usePythonPlot);
+            // Passa il flag gnuplot
+            runBenchmarks(expression, useGnuplot);
         } catch (const std::exception& e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 1;
         }
     } else if (choice == 2) {
         std::cout << "\nStarting HARDCODED benchmarks..." << std::endl;
-        // anche qui passa il flag per abilitare il plot Python
-        runBenchmarks(usePythonPlot);
+        // Sends file to gnuPlot
+        runBenchmarks(useGnuplot);
     } else {
         std::cerr << "Invalid choice selected." << std::endl;
         return 1;
     }
 
     std::cout << "\nAll benchmarks completed." << std::endl;
-    if (usePythonPlot) {
-        std::cout << "Python visualization enabled: check the matplotlib windows and close them to finish.\n";
+    if (useGnuplot) {
+        std::cout << "Check opened Gnuplot windows. Press Enter in console or close windows to finish fully if needed." << std::endl;
     }
-    
+
     return 0;
 }
 
