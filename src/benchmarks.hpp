@@ -43,10 +43,11 @@ void eightDimIntegration();
 void twelveDimIntegration();
 
 // Function that call all the others
-void runBenchmarks(bool useGnuplot);
-
+template <typename Engine, typename Dist>
+void runBenchmarks(bool useGnuplot, Engine& engine, Dist& dist);
 // executes all benchmarks on parsed function.txt's function
-void runBenchmarks(const std::string& expression,bool useGnuplot);
+template <typename Engine, typename Dist>
+void runBenchmarks(const std::string& expression, bool useGnuplot, Engine& engine, Dist& dist);
 
-
+#include"benchmarks.tpp"
 #endif //MONTECARLO_1_BENCHMARKS_HPP

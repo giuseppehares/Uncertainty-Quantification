@@ -37,16 +37,19 @@ void saveResults(const std::string &filename, const std::vector<results> &result
  * GENERIC execution loop.
  * Runs the integration for increasing sample sizes, measures time, plots results, and saves to file.
  */
-template <size_t dim, typename Func>
+template <size_t dim, typename Func, typename Engine, typename Dist>
 void executeBenchmark(const std::string& title,
                       const std::string& filename,
                       MontecarloIntegrator<dim>& integrator,
-                      const IntegrationDomain<dim>& domain, // Needed for plotting
+                      const IntegrationDomain<dim>& domain,
                       Func&& f,
                       bool useGnuplot,
                       const std::string& rawDataFile,
-                      const std::string& functionExpr)      // Function string for display/save
-{
+                      const std::string& functionExpr,
+                      Engine& engine,
+                      Dist& dist){
+     // Function string for display/save
+
     std::cout << "------------------------------------------------" << std::endl;
     std::cout << title << ":" << std::endl;
     std::cout << "Integrating Function: " << functionExpr << std::endl << std::endl;
@@ -57,8 +60,7 @@ void executeBenchmark(const std::string& title,
         auto startTimer = std::chrono::high_resolution_clock::now();
 
         // 1. Integration (Data points are written to rawDataFile by the integrator)
-        double result = integrator.integrate(f, n_i);
-
+        double result = integrator.integrate(f, n_i, engine, dist);
         auto endTimer = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTimer - startTimer);
 
@@ -90,19 +92,19 @@ void executeBenchmark(const std::string& title,
 
 // --- Domain-Specific Benchmark Wrappers ---
 
-template <typename Func>
-void runCircleBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, const std::string& funcStr) {
+template <typename Engine, typename Dist, typename Func>
+void runCircleBenchmark(Func f,const std::string& modeLabel, bool useGnuplot, const std::string& funcStr, Engine& engine, Dist& dist) {
     Hypersphere<2> circle(5.0);
     MontecarloIntegrator<2> integrator(circle);
-    std::string title = "2D Circle Integration (Radius 5) [" + modeLabel + "]";
-    std::string filename = "resultsCircle_" + modeLabel + ".txt";
-    std::string dataFile = "hsphere_samples.dat"; // File name must match what Integrator writes
+    std::string title = "2D Circle Integration (Radius 5)";
+    std::string filename = "resultsCircle.txt";
+    std::string dataFile = "hsphere_samples.dat";
 
-    executeBenchmark(title, filename, integrator, circle, f, useGnuplot, dataFile, funcStr);
+    executeBenchmark(title, filename, integrator, circle, f, useGnuplot, dataFile, funcStr, engine, dist);
 }
 
-template <typename Func>
-void runSphereBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, const std::string& funcStr) {
+template <typename Engine, typename Dist, typename Func>
+void runSphereBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, const std::string& funcStr, Engine& engine, Dist& dist) {
     double radius = 10.0;
     Hypersphere<4> sphere(radius);
     MontecarloIntegrator<4> integrator(sphere);
@@ -110,11 +112,11 @@ void runSphereBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, c
     std::string filename = "resultsSphere4D_" + modeLabel + ".txt";
     std::string dataFile = "hsphere_samples.dat";
 
-    executeBenchmark(title, filename, integrator, sphere, f, useGnuplot, dataFile, funcStr);
+    executeBenchmark(title, filename, integrator, sphere, f, useGnuplot, dataFile, funcStr, engine, dist);
 }
 
-template <typename Func>
-void runRectBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, const std::string& funcStr) {
+template <typename Engine, typename Dist, typename Func>
+void runRectBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, const std::string& funcStr, Engine& engine, Dist& dist) {
     std::array<double, 4> sides = {10.0, 5.0, 10.0, 5.0};
     HyperRectangle<4> rectangle(sides);
     MontecarloIntegrator<4> integrator(rectangle);
@@ -122,11 +124,11 @@ void runRectBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, con
     std::string filename = "resultsRectangle4D_" + modeLabel + ".txt";
     std::string dataFile = "hrectangle_samples.dat";
 
-    executeBenchmark(title, filename, integrator, rectangle, f, useGnuplot, dataFile, funcStr);
+    executeBenchmark(title, filename, integrator, rectangle, f, useGnuplot, dataFile, funcStr, engine, dist);
 }
 
-template <typename Func>
-void runCylinderBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, const std::string& funcStr) {
+template <typename Engine, typename Dist, typename Func>
+void runCylinderBenchmark(Func f, const std::string& modeLabel, bool useGnuplot, const std::string& funcStr, Engine& engine, Dist& dist) {
     double radius = 5.0;
     double height = 10.0;
     HyperCylinder<4> cylinder(radius, height);
@@ -135,7 +137,7 @@ void runCylinderBenchmark(Func f, const std::string& modeLabel, bool useGnuplot,
     std::string filename = "resultsCylinder4D_" + modeLabel + ".txt";
     std::string dataFile = "cylinder_samples.dat";
 
-    executeBenchmark(title, filename, integrator, cylinder, f, useGnuplot, dataFile, funcStr);
+    executeBenchmark(title, filename, integrator, cylinder, f, useGnuplot, dataFile, funcStr, engine, dist);
 }
 
 
@@ -143,76 +145,76 @@ void runCylinderBenchmark(Func f, const std::string& modeLabel, bool useGnuplot,
 
 // 1. HARDCODED (C++ Lambda)
 // Manually defining the function string description for the output file/console.
-
-void circleIntegration(bool useGnuplot) {
+template<typename Engine, typename Dist>
+void circleIntegration(bool useGnuplot,Engine& engine, Dist& dist) {
     auto f = [](const Point<2> &x) { return x[0] * x[0] - x[1] * x[1]; };
     std::string funcStr = "x[0]^2 - x[1]^2";
-    runCircleBenchmark(f, "Hardcoded", useGnuplot, funcStr);
+    runCircleBenchmark(f, "Hardcoded", useGnuplot, funcStr,engine,dist);
 }
-
-void sphereIntegration(bool useGnuplot) {
+template<typename Engine, typename Dist>
+void sphereIntegration(bool useGnuplot,Engine& engine, Dist& dist) {
     auto f = [](const Point<4> &x) { return x[0]*x[0] + x[1]*x[1] + x[2]*x[2] + x[3]*x[3]; };
     std::string funcStr = "x[0]^2 + x[1]^2 + x[2]^2 + x[3]^2";
-    runSphereBenchmark(f, "Hardcoded", useGnuplot, funcStr);
+    runSphereBenchmark(f, "Hardcoded", useGnuplot, funcStr,engine,dist);
 }
-
-void rectangularIntegration(bool useGnuplot) {
+template<typename Engine, typename Dist>
+void rectangularIntegration(bool useGnuplot,Engine& engine, Dist& dist) {
     auto f = [](const Point<4> &x) { return x[0]*x[0] + x[1]*x[1] + x[2]*x[2] + x[3]*x[3]; };
     std::string funcStr = "x[0]^2 + x[1]^2 + x[2]^2 + x[3]^2";
-    runRectBenchmark(f, "Hardcoded", useGnuplot, funcStr);
+    runRectBenchmark(f, "Hardcoded", useGnuplot, funcStr,engine,dist);
 }
-
-void cylinderIntegration(bool useGnuplot) {
+template<typename Engine, typename Dist>
+void cylinderIntegration(bool useGnuplot,Engine& engine, Dist& dist) {
     auto f = [](const Point<4> &x) { return x[0]*x[0] + x[1]*x[1] + x[2]*x[2] + x[3]*x[3]; };
     std::string funcStr = "x[0]^2 + x[1]^2 + x[2]^2 + x[3]^2";
-    runCylinderBenchmark(f, "Hardcoded", useGnuplot, funcStr);
+    runCylinderBenchmark(f, "Hardcoded", useGnuplot, funcStr,engine,dist);
 }
 
 // 2. PARSER (muParserX)
 // Using the 'expr' string directly read from file.
-
-void circleIntegrationParser(const std::string& expr, bool useGnuplot) {
+template <typename Engine, typename Dist>
+void circleIntegrationParser(const std::string& expr, bool useGnuplot,Engine& engine, Dist& dist) {
     muParserXInterface<2, Point<2>> parser(expr);
-    runCircleBenchmark(parser, "Parser", useGnuplot, expr);
+    runCircleBenchmark(parser, "Parser", useGnuplot, expr,engine,dist);
 }
-
-void sphereIntegrationParser(const std::string& expr, bool useGnuplot) {
+template <typename Engine, typename Dist>
+void sphereIntegrationParser(const std::string& expr, bool useGnuplot,Engine& engine, Dist& dist) {
     muParserXInterface<4, Point<4>> parser(expr);
-    runSphereBenchmark(parser, "Parser", useGnuplot, expr);
+    runSphereBenchmark(parser, "Parser", useGnuplot, expr,engine,dist);
 }
-
-void rectangularIntegrationParser(const std::string& expr, bool useGnuplot) {
+template <typename Engine, typename Dist>
+void rectangularIntegrationParser(const std::string& expr, bool useGnuplot,Engine& engine, Dist& dist) {
     muParserXInterface<4, Point<4>> parser(expr);
-    runRectBenchmark(parser, "Parser", useGnuplot, expr);
+    runRectBenchmark(parser, "Parser", useGnuplot, expr,engine,dist);
 }
-
-void cylinderIntegrationParser(const std::string& expr, bool useGnuplot) {
+template <typename Engine, typename Dist>
+void cylinderIntegrationParser(const std::string& expr, bool useGnuplot, Engine& engine, Dist& dist) {
     muParserXInterface<4, Point<4>> parser(expr);
-    runCylinderBenchmark(parser, "Parser", useGnuplot, expr);
+    runCylinderBenchmark(parser, "Parser", useGnuplot, expr,engine,dist);
 }
 
 
 // --- Main Entry Points ---
-
-void runBenchmarks(bool useGnuplot) {
+template<typename Engine, typename Dist>
+void runBenchmarks(bool useGnuplot, Engine& engine, Dist& dist) {
     n_threads = std::thread::hardware_concurrency();
     if (n_threads == 0) n_threads = 16;
 
-    circleIntegration(useGnuplot);
-    sphereIntegration(useGnuplot);
-    rectangularIntegration(useGnuplot);
-    cylinderIntegration(useGnuplot);
+    circleIntegration(useGnuplot,engine,dist);
+    sphereIntegration(useGnuplot,engine,dist);
+    rectangularIntegration(useGnuplot,engine,dist);
+    cylinderIntegration(useGnuplot,engine,dist);
 }
-
-void runBenchmarks(const std::string& expression, bool useGnuplot) {
+template<typename Engine, typename Dist>
+void runBenchmarks(const std::string& expression, bool useGnuplot,Engine& engine, Dist& dist) {
     n_threads = std::thread::hardware_concurrency();
     if (n_threads == 0) n_threads = 16;
 
     // The expression is already printed in executeBenchmark, but printing it here once is fine too
     // std::cout << "Running benchmarks with expression: " << expression << std::endl;
 
-    circleIntegrationParser(expression, useGnuplot);
-    sphereIntegrationParser(expression, useGnuplot);
-    rectangularIntegrationParser(expression, useGnuplot);
-    cylinderIntegrationParser(expression, useGnuplot);
+    circleIntegrationParser(expression, useGnuplot,engine,dist);
+    sphereIntegrationParser(expression, useGnuplot,engine,dist);
+    rectangularIntegrationParser(expression, useGnuplot,engine,dist);
+    cylinderIntegrationParser(expression, useGnuplot,engine,dist);
 }

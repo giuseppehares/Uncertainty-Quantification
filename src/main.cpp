@@ -55,29 +55,75 @@ int main() {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     // Choice of visualizing with gnuPlot
-    std::cout << "Enable Gnuplot visualization for results? (y/n): ";
+    std::cout << "Enable Gnuplot visualization for results? (y/n):";
     char gpChoice;
     std::cin >> gpChoice;
     // Clears buffer
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    
 
     bool useGnuplot = (gpChoice == 'y' || gpChoice == 'Y');
+    //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-    if (choice == 1) {
-        try {
-            std::string expression = readFunctionFromFile(FUNCTION_FILE);
-            std::cout << "\nLoaded expression: " << expression << std::endl;
-            std::cout << "Starting PARSER benchmarks..." << std::endl;
-            // Passa il flag gnuplot
-            runBenchmarks(expression, useGnuplot);
-        } catch (const std::exception& e) {
-            std::cerr << "Error: " << e.what() << std::endl;
-            return 1;
-        }
-    } else if (choice == 2) {
-        std::cout << "\nStarting HARDCODED benchmarks..." << std::endl;
-        // Sends file to gnuPlot
-        runBenchmarks(useGnuplot);
+    std::cout << "Choose random engine: " << std::endl;
+    std::cout << "1. mt19937\n2. ranlux48\nChoice: ";
+    int engineChoice;
+    std::cin >> engineChoice;
+
+    std::cout << "Choose distribution: " << std::endl;
+    std::cout << "1. uniform_real (-1,1)\n2. normal(0,1)\n3. exponential(1)\nChoice: ";
+    int distChoice;
+    std::cin >> distChoice;
+
+    // Creazione oggetti
+    std::mt19937 eng_mt{std::random_device{}()};
+    std::ranlux48 eng_ranlux{std::random_device{}()};
+    std::uniform_real_distribution<double> dist_uniform(-1.0, 1.0);
+    std::normal_distribution<double> dist_normal(0.0, 1.0);
+    std::exponential_distribution<double> dist_exponential(1.0);
+    
+   
+    
+        if (choice == 1) {
+            try {
+            std::string expr = readFunctionFromFile(FUNCTION_FILE);
+            std::cout << "\nLoaded expression: " << expr << "\nStarting PARSER benchmarks...\n";
+
+            if (engineChoice == 1 && distChoice == 1) runBenchmarks(expr, useGnuplot, eng_mt, dist_uniform);
+            else if (engineChoice == 1 && distChoice == 2) runBenchmarks(expr, useGnuplot, eng_mt, dist_normal);
+            else if (engineChoice == 1 && distChoice == 3) runBenchmarks(expr, useGnuplot, eng_mt, dist_exponential);
+            else if (engineChoice == 2 && distChoice == 1) runBenchmarks(expr, useGnuplot, eng_ranlux, dist_uniform);
+            else if (engineChoice == 2 && distChoice == 2) runBenchmarks(expr, useGnuplot, eng_ranlux, dist_normal);
+            else if (engineChoice == 2 && distChoice == 3) runBenchmarks(expr, useGnuplot, eng_ranlux, dist_exponential);
+            else { std::cerr << "Invalid engine/distribution.\n"; return 1; }
+
+             } catch (const std::exception& e) {
+                std::cerr << "Error: " << e.what() << "\n"; return 1;
+             }
+        } else if (choice == 2) {
+            std::cout << "\nStarting HARDCODED benchmarks...\n";
+
+            if (engineChoice == 1 && distChoice == 1) runBenchmarks(useGnuplot, eng_mt, dist_uniform);
+            else if (engineChoice == 1 && distChoice == 2) runBenchmarks(useGnuplot, eng_mt, dist_normal);
+            else if (engineChoice == 1 && distChoice == 3) runBenchmarks(useGnuplot, eng_mt, dist_exponential);
+            else if (engineChoice == 2 && distChoice == 1) runBenchmarks(useGnuplot, eng_ranlux, dist_uniform);
+            else if (engineChoice == 2 && distChoice == 2) runBenchmarks(useGnuplot, eng_ranlux, dist_normal);
+            else if (engineChoice == 2 && distChoice == 3) runBenchmarks(useGnuplot, eng_ranlux, dist_exponential);
+            else { std::cerr << "Invalid engine/distribution.\n"; return 1; }
+
+        } else {
+            std::cerr << "Invalid mode choice.\n"; return 1;
+        }else if (choice == 2) {
+         std::cout << "\nStarting HARDCODED benchmarks...\n";
+
+            if (engineChoice == 1 && distChoice == 1) runBenchmarks(useGnuplot, eng_mt, dist_uniform);
+            else if (engineChoice == 1 && distChoice == 2) runBenchmarks(useGnuplot, eng_mt, dist_normal);
+            else if (engineChoice == 1 && distChoice == 3) runBenchmarks(useGnuplot, eng_mt, dist_exponential);
+            else if (engineChoice == 2 && distChoice == 1) runBenchmarks(useGnuplot, eng_ranlux, dist_uniform);
+            else if (engineChoice == 2 && distChoice == 2) runBenchmarks(useGnuplot, eng_ranlux, dist_normal);
+            else if (engineChoice == 2 && distChoice == 3) runBenchmarks(useGnuplot, eng_ranlux, dist_exponential);
+            else { std::cerr << "Invalid engine/distribution.\n"; return 1; }
+
     }else if (choice == 3) {
         std::cout << "\nReading Points, Normals and Offsets..." << std::endl;
 
@@ -138,12 +184,12 @@ int main() {
     }else {
         std::cerr << "Invalid choice selected." << std::endl;
         return 1;
+=======
     }
 
-    std::cout << "\nAll benchmarks completed." << std::endl;
-    if (useGnuplot) {
-        std::cout << "Check opened Gnuplot windows. Press Enter in console or close windows to finish fully if needed." << std::endl;
-    }
+    std::cout << "\nAll benchmarks completed.\n";
+    if (useGnuplot) std::cout << "Check opened Gnuplot windows.\n";
+
 
     return 0;
 }
