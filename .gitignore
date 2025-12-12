@@ -39,3 +39,6 @@
 /RandomNumbersAndDistributions/src/Utilities/*
 /build/*
 /src/build/*
+
+hull.txt
+points.txt

@@ -9,11 +9,16 @@
 #include "../geometry.hpp"
 #include <vector>
 
+using namespace geom;
+using namespace std;
+
 template <size_t dim>
 class PolyTope : public IntegrationDomain<dim> {
 public:
 
-    PolyTope(vector<Point<dim>> &v);
+    PolyTope(const std::vector<geom::Point<dim>>&   vertices,
+                        const std::vector<array<double, dim>>&  norms,
+                        const std::vector<double>&      offs);
 
 
     geom::Bounds<dim> getBounds() const override;
@@ -26,6 +31,8 @@ public:
 
 private:
     vector<Point<dim>> vec;
+    vector<array<double, dim>> normals;
+    vector<double> offsets;
 };
 
 #include "polytope.tpp"
