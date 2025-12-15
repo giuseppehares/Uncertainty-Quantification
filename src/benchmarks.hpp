@@ -10,6 +10,7 @@
 #include "domains/hypersphere.hpp"
 #include "geometry.hpp"
 #include "integrators/montecarlo_integrator.hpp"
+#include "sampling/sampling_selector.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -43,11 +44,11 @@ void eightDimIntegration();
 void twelveDimIntegration();
 
 // Function that call all the others
-template <typename Engine, typename Dist>
-void runBenchmarks(bool useGnuplot, Engine& engine, Dist& dist);
+template <size_t dim>
+void runBenchmarks(bool& useGnuplot, unsigned int& engineChoice, unsigned int& distChoice, unsigned int& samplingChoice, OptionalPdfG<dim> pdf_g = nullptr);
 // executes all benchmarks on parsed function.txt's function
-template <typename Engine, typename Dist>
-void runBenchmarks(const std::string& expression, bool useGnuplot, Engine& engine, Dist& dist);
+template <size_t dim>
+void runBenchmarks(const std::string& expression, bool& useGnuplot, unsigned int& engineChoice, unsigned int& distChoice, unsigned int& samplingChoice, OptionalPdfG<dim> pdf_g = nullptr);
 
 #include"benchmarks.tpp"
 #endif //MONTECARLO_1_BENCHMARKS_HPP

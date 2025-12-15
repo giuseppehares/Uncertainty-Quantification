@@ -9,6 +9,8 @@
 #include <stdexcept>
 #include "integrators/montecarlo_integrator.hpp"
 #include "domains/polytope.hpp"
+#include "sampling/sampling_selector.hpp"
+
 
 // Path to the file containing the function.
 #define FUNCTION_FILE "../function.txt"
@@ -64,66 +66,60 @@ int main() {
 
     bool useGnuplot = (gpChoice == 'y' || gpChoice == 'Y');
     //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    unsigned int engineChoice;
+    unsigned int distChoice;
+    unsigned int samplingChoice;
+    
+    //PDF g(x), not implemented yet
+    std::function<double(const geom::Point<dim>&)> pdf_g_2D = nullptr;
+    // Nuova definizione per la 4D, inizializzata a nullptr
+    std::function<double(const geom::Point<4>&)> pdf_g_4D = nullptr;
 
+    if(choice!=3){           //Polytope integration is hardcoded for mt19937 and uniform distribution
     std::cout << "Choose random engine: " << std::endl;
     std::cout << "1. mt19937\n2. ranlux48\nChoice: ";
-    int engineChoice;
     std::cin >> engineChoice;
 
     std::cout << "Choose distribution: " << std::endl;
     std::cout << "1. uniform_real (-1,1)\n2. normal(0,1)\n3. exponential(1)\nChoice: ";
-    int distChoice;
     std::cin >> distChoice;
 
-    // Creazione oggetti
-    std::mt19937 eng_mt{std::random_device{}()};
-    std::ranlux48 eng_ranlux{std::random_device{}()};
-    std::uniform_real_distribution<double> dist_uniform(-1.0, 1.0);
-    std::normal_distribution<double> dist_normal(0.0, 1.0);
-    std::exponential_distribution<double> dist_exponential(1.0);
-    
-   
-    
+    std::cout<< "Choose sampling method: "<<std::endl;
+    std::cout<<"1. Standard Sampling\n2. Stratified Sampling\n3. Importance Sampling\nChoice: ";
+    std::cin >> samplingChoice;
+    // If Importance Sampling is chosen, we need to define pdf_g
+    if (samplingChoice == 3) 
+            std::cout << "Importance Sampling selected. Using Constant PDF g(x).\n";
+            
+            //user should define here g(x), using a constant for now
+
+            pdf_g_2D = [](const geom::Point<dim>& p) {
+                // g(x) = 1.0 (constant)
+                return 1.0; 
+            };
+            
+            pdf_g_4D = [](const geom::Point<4>& p) {
+                  // g(x) = 1.0 (constant)
+                return 1.0; 
+            };
+        
+    }   
+
         if (choice == 1) {
             try {
             std::string expr = readFunctionFromFile(FUNCTION_FILE);
             std::cout << "\nLoaded expression: " << expr << "\nStarting PARSER benchmarks...\n";
 
-            if (engineChoice == 1 && distChoice == 1) runBenchmarks(expr, useGnuplot, eng_mt, dist_uniform);
-            else if (engineChoice == 1 && distChoice == 2) runBenchmarks(expr, useGnuplot, eng_mt, dist_normal);
-            else if (engineChoice == 1 && distChoice == 3) runBenchmarks(expr, useGnuplot, eng_mt, dist_exponential);
-            else if (engineChoice == 2 && distChoice == 1) runBenchmarks(expr, useGnuplot, eng_ranlux, dist_uniform);
-            else if (engineChoice == 2 && distChoice == 2) runBenchmarks(expr, useGnuplot, eng_ranlux, dist_normal);
-            else if (engineChoice == 2 && distChoice == 3) runBenchmarks(expr, useGnuplot, eng_ranlux, dist_exponential);
-            else { std::cerr << "Invalid engine/distribution.\n"; return 1; }
+            runBenchmarks(expr, useGnuplot, engineChoice, distChoice, samplingChoice, pdf_g_2D, pdf_g_4D);  //calling the execution with parser
 
              } catch (const std::exception& e) {
                 std::cerr << "Error: " << e.what() << "\n"; return 1;
              }
         } else if (choice == 2) {
             std::cout << "\nStarting HARDCODED benchmarks...\n";
-
-            if (engineChoice == 1 && distChoice == 1) runBenchmarks(useGnuplot, eng_mt, dist_uniform);
-            else if (engineChoice == 1 && distChoice == 2) runBenchmarks(useGnuplot, eng_mt, dist_normal);
-            else if (engineChoice == 1 && distChoice == 3) runBenchmarks(useGnuplot, eng_mt, dist_exponential);
-            else if (engineChoice == 2 && distChoice == 1) runBenchmarks(useGnuplot, eng_ranlux, dist_uniform);
-            else if (engineChoice == 2 && distChoice == 2) runBenchmarks(useGnuplot, eng_ranlux, dist_normal);
-            else if (engineChoice == 2 && distChoice == 3) runBenchmarks(useGnuplot, eng_ranlux, dist_exponential);
-            else { std::cerr << "Invalid engine/distribution.\n"; return 1; }
-
-        } else {
-            std::cerr << "Invalid mode choice.\n"; return 1;
-        }else if (choice == 2) {
-         std::cout << "\nStarting HARDCODED benchmarks...\n";
-
-            if (engineChoice == 1 && distChoice == 1) runBenchmarks(useGnuplot, eng_mt, dist_uniform);
-            else if (engineChoice == 1 && distChoice == 2) runBenchmarks(useGnuplot, eng_mt, dist_normal);
-            else if (engineChoice == 1 && distChoice == 3) runBenchmarks(useGnuplot, eng_mt, dist_exponential);
-            else if (engineChoice == 2 && distChoice == 1) runBenchmarks(useGnuplot, eng_ranlux, dist_uniform);
-            else if (engineChoice == 2 && distChoice == 2) runBenchmarks(useGnuplot, eng_ranlux, dist_normal);
-            else if (engineChoice == 2 && distChoice == 3) runBenchmarks(useGnuplot, eng_ranlux, dist_exponential);
-            else { std::cerr << "Invalid engine/distribution.\n"; return 1; }
-
+            
+            runBenchmarks(useGnuplot, engineChoice, distChoice, samplingChoice, pdf_g_2D, pdf_g_4D);
+              //calling the execution with hardcoded functions
     }else if (choice == 3) {
         std::cout << "\nReading Points, Normals and Offsets..." << std::endl;
 
@@ -173,9 +169,13 @@ int main() {
             return p[1];
         };
 
-        double I_const = integrator.integrate(f_const, 1000000);
-        double I_x     = integrator.integrate(f_x,     1000000);
-        double I_y     = integrator.integrate(f_y,     1000000);
+        double I_const;  
+        double I_x;     
+        double I_y;     
+
+        integrator.integrate_fake(f_const, 1000000, 1, 1, 1, nullptr, I_const);
+        integrator.integrate_fake(f_x,     1000000, 1, 1, 1, nullptr, I_x);
+        integrator.integrate_fake(f_y,     1000000, 1, 1, 1, nullptr, I_y);
 
         std::cout << "Integral f=1   ≈ " << I_const << "  (exact: " << 3*std::sqrt(3)/2 << ")\n";
         std::cout << "Integral f=x   ≈ " << I_x     << "  (exact: 0)\n";
@@ -184,7 +184,6 @@ int main() {
     }else {
         std::cerr << "Invalid choice selected." << std::endl;
         return 1;
-=======
     }
 
     std::cout << "\nAll benchmarks completed.\n";

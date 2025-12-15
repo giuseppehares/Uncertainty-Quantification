@@ -16,10 +16,10 @@ add_subdirectory(src/external/muparserx EXCLUDE_FROM_ALL)
 include_directories(src/external/muparserx/parser)
 
 # --- Project sources ---
-# Collect all .cpp files in src/ and subfolders
-file(GLOB_RECURSE SOURCES src/*.cpp)
-
-# === FIX START ===
+set(SOURCES
+    src/main.cpp
+    # src/altro_file.cpp
+)
 # Remove anything inside src/external from the list.
 # The library is already built by add_subdirectory; we don't want to compile
 # its sources (or its documentation files) into our executable manually.
