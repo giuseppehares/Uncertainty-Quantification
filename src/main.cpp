@@ -71,7 +71,7 @@ int main() {
     unsigned int samplingChoice;
     
     //PDF g(x), not implemented yet
-    std::function<double(const geom::Point<dim>&)> pdf_g_2D = nullptr;
+    std::function<double(const geom::Point<2>&)> pdf_g_2D = nullptr;
     // Nuova definizione per la 4D, inizializzata a nullptr
     std::function<double(const geom::Point<4>&)> pdf_g_4D = nullptr;
 
@@ -93,7 +93,7 @@ int main() {
             
             //user should define here g(x), using a constant for now
 
-            pdf_g_2D = [](const geom::Point<dim>& p) {
+            pdf_g_2D = [](const geom::Point<2>& p) {
                 // g(x) = 1.0 (constant)
                 return 1.0; 
             };
@@ -155,17 +155,17 @@ int main() {
 
 
         // f(x,y) = 1
-        auto f_const = [](const Point<2>& p) {
+        auto f_const = [](const Point<dim>& p) {
             return 1.0;
         };
 
         // f(x,y) = x
-        auto f_x = [](const Point<2>& p) {
+        auto f_x = [](const Point<dim>& p) {
             return p[0];
         };
 
         // f(x,y) = y
-        auto f_y = [](const Point<2>& p) {
+        auto f_y = [](const Point<dim>& p) {
             return p[1];
         };
 
@@ -173,9 +173,9 @@ int main() {
         double I_x;     
         double I_y;     
 
-        integrator.integrate_fake(f_const, 1000000, 1, 1, 1, nullptr, I_const);
-        integrator.integrate_fake(f_x,     1000000, 1, 1, 1, nullptr, I_x);
-        integrator.integrate_fake(f_y,     1000000, 1, 1, 1, nullptr, I_y);
+        integrator.integrate_fake(f_const, 1000000, 2, 1, 1, nullptr, I_const);
+        integrator.integrate_fake(f_x,     1000000, 2, 1, 1, nullptr, I_x);
+        integrator.integrate_fake(f_y,     1000000, 2, 1, 1, nullptr, I_y);
 
         std::cout << "Integral f=1   ≈ " << I_const << "  (exact: " << 3*std::sqrt(3)/2 << ")\n";
         std::cout << "Integral f=x   ≈ " << I_x     << "  (exact: 0)\n";

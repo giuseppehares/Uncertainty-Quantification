@@ -57,7 +57,7 @@ void runDistributionBenchmark(
     // Definisci qui tutte le istanze di distribuzione supportate
     std::uniform_real_distribution<double> dist_uniform(-1.0, 1.0);
     // Esempio: assumiamo che tu voglia una normale con parametri fissi
-    std::normal_distribution<double> dist_normal(0.0, 1.0); 
+    std::normal_distribution<double> dist_normal(-1.0, 1.0);
     std::exponential_distribution<double> dist_exp(1.0);
 
     switch (distChoice) {
